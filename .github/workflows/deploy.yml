@@ -1,0 +1,69 @@
+# deploy.yml
+# builds the site and publishes it to github pages each time you push to main.
+# one-time setup on github: repo settings -> pages -> source -> "github actions"
+
+name: Deploy site to GitHub Pages
+
+on:
+  # run on every push to main
+  push:
+    branches: [main]
+  # adds a "run workflow" button on the actions tab for manual runs
+  workflow_dispatch:
+
+# what the workflow may do: read the code, write to pages, and prove
+# its identity to pages (id-token)
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# if two deploys overlap, finish the running one and skip the queued one
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # job 1: turn the source files into a finished site in dist/
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # copy the repo onto the github build machine
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # install node so the machine can run astro
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # download the packages listed in package.json.
+      # TODO: after your first local "npm install", commit package-lock.json
+      # and change this line to "npm ci". npm ci installs the exact versions
+      # in the lock file, so every build uses the same packages.
+      - name: Install packages
+        run: npm install
+
+      # run astro build, which writes the finished site to dist/
+      - name: Build the site
+        run: npm run build
+
+      # package dist/ in the format github pages expects
+      - name: Upload the built site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # job 2: publish that package to github pages. it waits for build.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # put the uploaded site live and report its url
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

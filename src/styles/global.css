@@ -1,0 +1,97 @@
+/*
+  global.css
+  the only stylesheet on the site. every page loads it through BaseLayout.astro.
+
+  to change the look, edit the variables in :root below.
+  the rules further down only point at these variables, so you rarely need
+  to touch them.
+*/
+
+:root {
+  /* colors */
+  --color-background: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #666666;
+  --color-link: #0645ad;
+  --color-border: #dddddd;
+
+  /* fonts */
+  --font-body: system-ui, sans-serif;
+  --font-heading: system-ui, sans-serif;
+  --font-size-base: 1rem;
+  --line-height: 1.6;
+
+  /* spacing */
+  --space-small: 0.5rem;
+  --space-medium: 1rem;
+  --space-large: 2rem;
+
+  /* how wide the main text column can get */
+  --content-width: 45rem;
+}
+
+/* page basics */
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
+a {
+  color: var(--color-link);
+}
+
+/* main text column, centered */
+main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-large) var(--space-medium);
+}
+
+/* navbar: one row of links with a line under it */
+.navbar {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-medium);
+}
+
+.navbar ul {
+  display: flex;
+  gap: var(--space-medium);
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: var(--content-width);
+}
+
+/* projects list */
+.project-list {
+  list-style: none;
+  padding: 0;
+}
+
+.project-card {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-medium) 0;
+}
+
+/* small gray text for status and tags */
+.status,
+.tags {
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+/* keep images inside the text column */
+img {
+  max-width: 100%;
+  height: auto;
+}

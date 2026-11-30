@@ -1,0 +1,33 @@
+---
+// projects/index.astro -> the /projects/ page
+// builds the list from every file in src/content/projects/.
+// to add a project, add a .md file there. you never edit this page by hand.
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// get every write-up, then sort the list by title (a to z)
+const projects = await getCollection("projects");
+projects.sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout title="Projects">
+  <h1>Projects</h1>
+
+  <!-- astro html has no for loop, so .map() makes one <li> per project -->
+  <ul class="project-list">
+    {
+      projects.map((project) => (
+        <li class="project-card">
+          <h2>
+            <a href={`${base}/projects/${project.id}/`}>{project.data.title}</a>
+          </h2>
+          <p class="status">{project.data.status}</p>
+          <p>{project.data.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

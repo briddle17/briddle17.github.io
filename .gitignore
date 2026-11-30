@@ -1,0 +1,17 @@
+# packages that npm install downloads (rebuilt from package.json)
+node_modules/
+
+# the built site (github actions rebuilds it on every push)
+dist/
+
+# files astro generates for itself
+.astro/
+
+# secrets and local settings
+.env
+.env.*
+
+# editor and os clutter
+.vscode/
+.DS_Store
+Thumbs.db

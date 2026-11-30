@@ -1,0 +1,34 @@
+---
+// BaseLayout.astro
+// the shared frame for every page: the <head>, the stylesheet, the navbar,
+// and a <main> box. each page's own content goes where <slot /> is.
+
+import Navbar from "../components/Navbar.astro";
+import "../styles/global.css";
+
+// .astro pages pass the title as title="..."
+// .md pages (home, about, resume) pass it through their front matter
+const { title, frontmatter } = Astro.props;
+
+let pageTitle = "Portfolio";
+if (title) {
+  pageTitle = title;
+} else if (frontmatter && frontmatter.title) {
+  pageTitle = frontmatter.title;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <Navbar />
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

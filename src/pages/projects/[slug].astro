@@ -1,0 +1,46 @@
+---
+// projects/[slug].astro
+// one template for every write-up page. the [slug] in the file name means
+// astro makes one page per write-up and fills in its name:
+// macro-tracker.md -> /projects/macro-tracker/
+
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection, render } from "astro:content";
+
+// runs once at build time and tells astro which pages to make
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  const paths = [];
+  for (const project of projects) {
+    paths.push({ params: { slug: project.id }, props: { project } });
+  }
+  return paths;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project); // the markdown body, turned into html
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout title={project.data.title}>
+  <article>
+    <h1>{project.data.title}</h1>
+    <p class="status">Status: {project.data.status}</p>
+    <p class="tags">Tags: {project.data.tags.join(", ")}</p>
+    <p>{project.data.description}</p>
+
+    <!-- only show the image and repo link once they are filled in -->
+    {
+      project.data.image !== "TODO" && (
+        <img src={`${base}${project.data.image}`} alt={project.data.title} />
+      )
+    }
+    {
+      project.data.repo !== "TODO" && (
+        <p><a href={project.data.repo}>Code on GitHub</a></p>
+      )
+    }
+
+    <Content />
+  </article>
+</BaseLayout>
