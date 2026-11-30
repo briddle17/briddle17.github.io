@@ -4,7 +4,7 @@ description: "TODO"
 tags: ["python", "sql", "streamlit"]
 status: "in-progress"
 image: "TODO"
-repo: "TODO"
+repo: "https://github.com/briddle17/portfolio-risk"
 date: "TODO"
 ---
 

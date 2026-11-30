@@ -5,13 +5,10 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  // TODO (phase 3): set this to your live site address,
-  // for example "https://<your-github-username>.github.io"
-  // site: "TODO",
+  // the live site address. astro uses it to build full urls (e.g. for a sitemap later)
+  site: "https://briddle17.github.io",
 
-  // TODO (phase 3): this depends on the github repo name.
-  //   - repo named "<your-github-username>.github.io" -> leave base out (the site lives at "/")
-  //   - repo named "portfolio-site" -> set base: "/portfolio-site"
-  // without the right base, links and the stylesheet break on github pages.
-  // base: "TODO",
+  // no base setting: the repo is named briddle17.github.io, so the site lives at "/".
+  // if you ever move it to a repo with another name, e.g. "portfolio-site",
+  // add base: "/portfolio-site" or the links and stylesheet will break.
 });
