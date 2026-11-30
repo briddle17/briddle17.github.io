@@ -4,6 +4,7 @@
 // and a <main> box. each page's own content goes where <slot /> is.
 
 import Navbar from "../components/Navbar.astro";
+import { UNDER_CONSTRUCTION } from "../config";
 import "../styles/global.css";
 
 // .astro pages pass the title as title="..."
@@ -16,6 +17,13 @@ if (title) {
 } else if (frontmatter && frontmatter.title) {
   pageTitle = frontmatter.title;
 }
+
+// show the placeholder only in a real build, never in npm run dev.
+// import.meta.env.PROD is true during npm run build and false during npm run dev.
+const showPlaceholder = UNDER_CONSTRUCTION && import.meta.env.PROD;
+if (showPlaceholder) {
+  pageTitle = "Portfolio in progress";
+}
 ---
 
 <!doctype html>
@@ -23,12 +31,24 @@ if (title) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {showPlaceholder && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
   </head>
   <body>
-    <Navbar />
-    <main>
-      <slot />
-    </main>
+    {
+      showPlaceholder ? (
+        <main class="coming-soon">
+          <h1>Portfolio in progress</h1>
+          <p>I'm building this site right now. Nothing to see yet, so check back soon.</p>
+        </main>
+      ) : (
+        <>
+          <Navbar />
+          <main>
+            <slot />
+          </main>
+        </>
+      )
+    }
   </body>
 </html>

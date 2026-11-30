@@ -90,6 +90,16 @@ main {
   font-size: 0.9em;
 }
 
+/* the "in progress" page (see src/config.ts) */
+.coming-soon {
+  text-align: center;
+  padding-top: 20vh;
+}
+
+.coming-soon p {
+  color: var(--color-muted);
+}
+
 /* keep images inside the text column */
 img {
   max-width: 100%;

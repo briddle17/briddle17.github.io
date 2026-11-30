@@ -19,6 +19,7 @@ portfolio-site/
 │   ├── layouts/BaseLayout.astro   # the shared page frame: head, stylesheet, navbar
 │   ├── content/projects/          # one Markdown write-up per project
 │   ├── content.config.ts          # the front matter fields every write-up must have
+│   ├── config.ts                  # site-wide switches (the "in progress" mode)
 │   ├── pages/                     # each file here becomes a page on the site
 │   │   ├── index.md               # Home  (/)
 │   │   ├── about.md               # About (/about/)
@@ -64,6 +65,19 @@ If a field is missing or wrong, `npm run dev` shows an error that names the file
 
 Edit the variables at the top of `src/styles/global.css` (colors, fonts, spacing, column width).
 Every page uses that one file.
+
+## "In progress" mode
+
+`UNDER_CONSTRUCTION` in `src/config.ts` controls what the live site shows.
+
+- **`true` (now):** Every page on the live site shows only a short "Portfolio in progress" message, with no navbar.
+  The site also asks search engines not to list it.
+- **`false`:** The live site shows the real pages.
+
+The switch only affects the built site: `npm run build`, `npm run preview`, and GitHub Pages.
+`npm run dev` always shows the real pages, so you can keep working while the live site stays hidden.
+
+When the site is ready, set it to `false` and push.
 
 ## How to deploy
 
