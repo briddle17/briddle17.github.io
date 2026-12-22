@@ -15,14 +15,14 @@ portfolio-site/
 ├── public/                          # copied to the site as-is (fonts, images, PDFs)
 │   ├── fonts/                       # Schibsted Grotesk, self-hosted .woff2 files
 │   └── images/                      # project images for the "image" front matter field,
-│                                    # plus one folder per walkthrough (ffapp-walkthrough/,
+│                                    # plus one folder per walkthrough (fantasy-projections-walkthrough/,
 │                                    # job-pipeline-walkthrough/) for its screenshots
 ├── src/
 │   ├── components/
 │   │   ├── SidePanel.astro          # the name, nav links and contact details in the left panel
 │   │   ├── TitleBand.astro          # the title and lead sentence at the top of a page
 │   │   ├── CareerTimeline.astro     # the dated career rows on About
-│   │   ├── IntervalChart.astro      # the FFApp dot-and-interval chart
+│   │   ├── IntervalChart.astro      # the FantasyProjections dot-and-interval chart
 │   │   ├── CountBars.astro          # the job-search-pipeline bar chart
 │   │   ├── CfpbCharts.astro         # the three charts on the CFPB data brief,
 │   │   │                            # picked with chart="volume|issues|companies"
@@ -41,7 +41,7 @@ portfolio-site/
 │   │   └── projects/
 │   │       ├── index.astro          # Projects list (/projects/), built from the collection
 │   │       ├── [slug].astro         # template for each write-up (/projects/<name>/)
-│   │       ├── ffapp/walkthrough.md             # /projects/ffapp/walkthrough/
+│   │       ├── fantasy-projections/walkthrough.md   # /projects/fantasy-projections/walkthrough/
 │   │       └── job-search-pipeline/walkthrough.md
 │   └── styles/global.css            # all colors, fonts, and spacing
 ├── astro.config.mjs                 # Astro settings (site address and base path)

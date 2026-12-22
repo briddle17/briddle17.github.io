@@ -2,7 +2,7 @@
 // projects/[slug].astro
 // one template for every write-up page. the [slug] in the file name means
 // astro makes one page per write-up and fills in its name:
-// ffapp.md -> /projects/ffapp/
+// fantasy-projections.md -> /projects/fantasy-projections/
 //
 // readers often land straight here from a link, so the band carries the
 // result and the main chart sits right under it, before the body text
@@ -47,7 +47,7 @@ const repo =
 // is the one write-up that leads with a set rather than a single figure: its
 // three charts are the deliverable, so they all sit above the prose.
 const hasChart =
-  project.id === 'ffapp' ||
+  project.id === 'fantasy-projections' ||
   project.id === 'job-search-pipeline' ||
   project.id === 'cfpb-payments-brief';
 
@@ -55,7 +55,7 @@ const hasChart =
 // entry here still renders it, with the title as the alt text, so adding an
 // image never breaks the build; it just reads better once described here.
 const figures: Record<string, { alt: string; caption: string }> = {
-  ffapp: {
+  'fantasy-projections': {
     alt:
       'Dot-and-interval chart: the share of results landing inside the 80% outcome ranges, by position, for the held-out backtest and for four live 2026 weeks, against a dashed line at the 80% target.',
     caption:
@@ -84,7 +84,7 @@ const figure = image ? figures[project.id] : undefined;
          in width is what marks it as the evidence. */
       hasChart && (
         <div class="writeup-chart">
-          {project.id === 'ffapp' && <IntervalChart />}
+          {project.id === 'fantasy-projections' && <IntervalChart />}
           {project.id === 'job-search-pipeline' && <CountBars />}
           {project.id === 'cfpb-payments-brief' && (
             <div class="writeup-chart-stack">

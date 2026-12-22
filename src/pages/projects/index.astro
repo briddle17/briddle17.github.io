@@ -29,13 +29,13 @@ const claims: Record<
   string,
   { finding: string; body: string[]; walkthrough?: string }
 > = {
-  ffapp: {
+  'fantasy-projections': {
     finding: 'Cut fantasy football projection error 7.0% across four held-out seasons',
     body: [
       'A projection engine in Python, FastAPI, and React, built on nflverse data from 2019–2026. Settings were tuned on 2019–2022 and the model was judged once on 2023–2026, so the held-out result could not be tuned against.',
       'The gain holds at every position and in every common scoring format, and four live weeks of 2026 scored in line with the backtest. A separate model gives Questionable players a tested probability of playing, cutting Brier score to 0.196 from 0.329.',
     ],
-    walkthrough: `${base}/projects/ffapp/walkthrough/`,
+    walkthrough: `${base}/projects/fantasy-projections/walkthrough/`,
   },
   'job-search-pipeline': {
     finding: 'Evaluated local LLM classifiers with 97–100% retention of good matches',
@@ -68,7 +68,7 @@ const claims: Record<
 // into half the width for no reason, so those sections run full width with the
 // text held to the normal reading column.
 const withChart = new Set([
-  'ffapp',
+  'fantasy-projections',
   'job-search-pipeline',
   'cfpb-payments-brief',
 ]);
@@ -114,7 +114,7 @@ const withChart = new Set([
 
             {hasChart && (
               <div class="project-proof">
-                {project.id === 'ffapp' && <IntervalChart />}
+                {project.id === 'fantasy-projections' && <IntervalChart />}
                 {project.id === 'job-search-pipeline' && <CountBars />}
                 {project.id === 'cfpb-payments-brief' && (
                   <CfpbCharts chart="volume" />

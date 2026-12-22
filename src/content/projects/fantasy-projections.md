@@ -3,8 +3,8 @@ title: "Fantasy Football Projections"
 description: "Weekly projections that beat a recent-average baseline by 7% on four held-out seasons, in whatever scoring a league uses."
 tags: ["Forecasting", "Probabilistic evaluation", "Backtesting", "Python"]
 status: "completed"
-image: "/images/ffapp-range-coverage.png"
-repo: "https://github.com/briddle17/FFApp"
+image: "/images/fantasy-projections-range-coverage.png"
+repo: "https://github.com/briddle17/FantasyProjections"
 date: "2026-12-21"
 order: 1
 ---
@@ -69,6 +69,6 @@ Four held-out seasons, half-PPR. The gain holds in full PPR (6.4%) and standard 
 
 ## Links
 
-- **App tour:** [a walkthrough with screenshots](/projects/ffapp/walkthrough/).
-- **Code and full evaluation:** the [repository](https://github.com/briddle17/FFApp) is public, and `docs/EVALUATION.md` holds the evaluation write-up with every table, the range analysis, and the steps to reproduce the backtest.
+- **App tour:** [a walkthrough with screenshots](/projects/fantasy-projections/walkthrough/).
+- **Code and full evaluation:** the [repository](https://github.com/briddle17/FantasyProjections) is public, and `docs/EVALUATION.md` holds the evaluation write-up with every table, the range analysis, and the steps to reproduce the backtest.
 - **Data:** nflverse (free, public), 2019–2026.

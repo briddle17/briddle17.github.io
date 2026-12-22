@@ -29,7 +29,7 @@ function isCurrent(href: string): boolean {
   const target = href.replace(/\/+$/, '') || '/';
   // home only matches itself, or every page would look current
   if (target === home) return here === home;
-  // a write-up like /projects/ffapp/ keeps "Projects" marked
+  // a write-up like /projects/fantasy-projections/ keeps "Projects" marked
   return here === target || here.startsWith(`${target}/`);
 }
 ---
