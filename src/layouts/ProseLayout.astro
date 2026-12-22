@@ -1,0 +1,48 @@
+---
+// ProseLayout.astro
+// for a markdown page that is mostly prose, such as the FFApp walkthrough.
+// it wraps BaseLayout with the title band and the narrow reading column, so
+// the markdown body keeps its own padding and never runs to the window edge.
+//
+// the markdown file supplies the band through its front matter:
+//
+//   ---
+//   layout: ../../../layouts/ProseLayout.astro
+//   title: "FFApp: a walkthrough"
+//   description: "one sentence, shown under the title"
+//   ---
+//
+// the body should not repeat the title as an h1: the band already shows it.
+
+import BaseLayout from './BaseLayout.astro';
+import TitleBand from '../components/TitleBand.astro';
+
+interface Props {
+  frontmatter?: { title?: string; description?: string };
+}
+
+const { frontmatter } = Astro.props as Props;
+const title = frontmatter?.title ?? 'Portfolio';
+const description = frontmatter?.description;
+---
+
+<BaseLayout title={title} description={description}>
+  <TitleBand title={title} lead={description} />
+
+  <div class="page-body">
+    <div class="prose">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* markdown writes images straight into the body, so they are styled here
+     rather than one by one */
+  .prose :global(img) {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--color-border);
+    margin: var(--space-24) 0;
+  }
+</style>

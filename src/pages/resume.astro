@@ -1,0 +1,253 @@
+---
+// resume.astro -> the /resume/ page
+// replaces the old resume.md. the roles become label-and-detail rows with the
+// dates on the left and the work on the right (design guide, section 8).
+//
+// every line below is the resume text, word for word, metrics and nested
+// bullets included. if the resume changes, change it here.
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitleBand from '../components/TitleBand.astro';
+import { SITE } from '../config';
+
+// middots throughout, so the headline reads as one list rather than two
+const headline =
+  'BI & Analytics Engineer · SQL Server · Power BI · Tableau · Payments & AR/AP Analytics';
+---
+
+<BaseLayout title="Resume" description={headline}>
+  <TitleBand
+    title="Resume"
+    lead={headline}
+    compact={true}
+    tight={true}
+    ctaHref={SITE.resumePdf || undefined}
+    ctaLabel={SITE.resumePdf ? 'Download PDF' : undefined}
+  >
+    <p class="resume-contact">
+      {SITE.location} · {SITE.relocation} · {SITE.phone} ·{' '}
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      {' · '}
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      {SITE.linkedin && (
+        <>
+          {' · '}
+          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
+        </>
+      )}
+    </p>
+
+    {
+      /* the button above replaces this note as soon as SITE.resumePdf has a
+         path in it, so there is never a dead download link */
+      !SITE.resumePdf && (
+        <p class="resume-note">
+          Printable page — PDF download available on request.
+        </p>
+      )
+    }
+  </TitleBand>
+
+  <div class="page-body">
+    <p class="text-col">
+      BI analyst with production SQL Server experience on 100M+ payment
+      records: automated daily KPI reporting, 40–50% faster queries, and data
+      validation for an Azure-to-AWS migration.
+    </p>
+
+    <h2>Experience</h2>
+    <div class="detail-list">
+      <div class="detail-row">
+        <p class="detail-row__label">Sep 2025 – Present</p>
+        <div class="detail-row__detail">
+          <p class="resume-role">Independent Analytics Projects</p>
+          <p class="resume-where">Knoxville, TN</p>
+          <ul>
+            <li>
+              Built a fantasy football projection engine (Python, FastAPI,
+              React; nflverse data 2019–2026), validated with a no-look-ahead
+              walk-forward backtest: on held-out 2023–2026 seasons (11,812
+              player-games) it cut projection error 7.0% versus a
+              recent-average baseline (RMSE; 95% CI 5.7–8.2%), with gains at
+              every position.
+            </li>
+            <li>
+              Built a job-posting pipeline (TypeScript, Ollama local LLMs, 6
+              sources), filters tested on hand labels:
+              <ul>
+                <li>
+                  the experience filter catches 70% of mismatched-experience
+                  postings (19 of 27) while keeping all 18 good ones, and the
+                  title rules are 119 of 120 correct;
+                </li>
+                <li>
+                  benchmarked 12 local models and cut summary time per posting
+                  from 17.7 s to 1.6 s, while accuracy rose from 66 to 77 of 80.
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <p class="detail-row__label">Oct 2024 – Aug 2025</p>
+        <div class="detail-row__detail">
+          <p class="resume-role">Business Intelligence Analyst</p>
+          <p class="resume-where">
+            Enumerate, B2B SaaS fintech (payments) · Remote
+          </p>
+          <ul>
+            <li>
+              Cut query run times by about 40–50% by normalizing relational
+              models and restructuring joins in a sharded SQL Server (T-SQL)
+              environment of 100M+ payment records, which sped up the Power BI
+              and Tableau dashboards built on them.
+            </li>
+            <li>
+              Replaced ad hoc data pulls with automated, daily-refreshed SQL
+              reporting pipelines for AR/AP and customer performance. This
+              saved about 10–15 hours of manual work per reporting cycle across
+              multiple dashboards.
+            </li>
+            <li>
+              Built ETL-style SQL workflows that load normalized reporting
+              tables and calculate KPIs from live production data, so every
+              leadership dashboard uses the same metric definitions.
+            </li>
+            <li>
+              Validated schemas and tested data integrity for the Azure-to-AWS
+              migration of the 100M+ record production SQL Server environment,
+              then reconfigured reporting pipelines, with zero critical
+              dashboard downtime.
+            </li>
+            <li>
+              Segmented 1,000+ enterprise accounts to define Ideal Customer
+              Profiles for go-to-market strategy across Sales, Marketing and
+              Finance leadership.
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <p class="detail-row__label">May 2019 – May 2023</p>
+        <div class="detail-row__detail">
+          <p class="resume-role">
+            Operations &amp; Data Support Analyst (Part-Time)
+          </p>
+          <p class="resume-where">Apex Bank · Knoxville, TN</p>
+          <ul>
+            <li>
+              Standardized 1,500+ loan files into one digital format, which
+              cleared a two-year backlog and cut document retrieval time by
+              about 40–50%.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2>Education</h2>
+    <div class="detail-list">
+      <div class="detail-row">
+        <p class="detail-row__label">May 2024 · Dec 2022</p>
+        <div class="detail-row__detail">
+          <p class="resume-role">
+            University of Tennessee, Haslam College of Business
+          </p>
+          <p class="resume-where">
+            Knoxville, TN · M.S. Business Analytics, May 2024 · B.S. Business
+            Analytics and Statistics, Dec 2022
+          </p>
+          <ul>
+            <li>
+              <strong>Capstone</strong> (sponsor: Pilot/Flying J): built an
+              optimization model placing 1,000 EV chargers across 900+ candidate
+              sites in 44 states (Python, R, Tableau), and presented it to the
+              sponsor's executives.
+            </li>
+            <li>
+              <strong>Top student score in a predictive analytics competition</strong>{' '}
+              of about 100 competitors (XGBoost, cross-validation, feature
+              engineering).
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h2>Skills</h2>
+    <div class="detail-list">
+      <div class="detail-row">
+        <p class="detail-row__label">Core</p>
+        <p class="detail-row__detail">
+          <strong>SQL</strong> (SQL Server / T-SQL) · <strong>Power BI</strong> ·{' '}
+          <strong>Tableau</strong> · <strong>Excel</strong> (pivot tables,
+          advanced formulas) · <strong>R</strong> · <strong>Python</strong>{' '}
+          (pandas) · <strong>Git / GitHub</strong> ·{' '}
+          <strong>AWS &amp; Azure</strong> (migration validation) · ETL · data
+          modeling · data validation · KPI reporting
+        </p>
+      </div>
+
+      <div class="detail-row">
+        <p class="detail-row__label">Additional</p>
+        <p class="detail-row__detail">
+          Collegiate baseball data capture and analytics (2021–24) using
+          Trackman, Yakkertech and Synergy.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .resume-contact {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    max-width: var(--text-width);
+    margin: var(--space-16) 0 0;
+  }
+
+  .resume-note {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    margin: var(--space-8) 0 0;
+  }
+
+  .resume-role {
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .resume-where {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-8);
+  }
+
+  .detail-row__detail ul {
+    margin: 0;
+    padding-left: 1.2em;
+    max-width: var(--text-width);
+  }
+
+  .detail-row__detail li {
+    margin-bottom: var(--space-8);
+  }
+
+  .detail-row__detail li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* the nested bullets under the job-posting pipeline */
+  .detail-row__detail li ul {
+    margin-top: var(--space-8);
+  }
+</style>

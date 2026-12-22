@@ -1,0 +1,184 @@
+---
+// CountBars.astro
+// the Job Search Pipeline evidence: how often each filter got it right, as a
+// raw count first and a percentage second.
+//
+// the samples are small, so "19 of 27" leads and "70%" follows. the weak
+// result stays in: 2 of 5 fake-remote postings is the honest number, and
+// hiding it would make the pipeline look better than it is.
+//
+// every figure matches the tables in
+// src/content/projects/job-search-pipeline.md.
+
+const rows = [
+  {
+    group: 'Title rules',
+    label: 'Bad postings removed',
+    hits: 119,
+    total: 120,
+    pct: 99,
+  },
+  {
+    group: 'Experience check',
+    label: 'Good postings kept',
+    hits: 18,
+    total: 18,
+    pct: 100,
+  },
+  {
+    group: 'Experience check',
+    label: 'Over-qualified caught',
+    hits: 19,
+    total: 27,
+    pct: 70,
+    kind: 'highlight',
+  },
+  {
+    group: 'Remote check',
+    label: 'Good postings kept',
+    hits: 39,
+    total: 40,
+    pct: 98,
+  },
+  {
+    group: 'Remote check',
+    label: 'Fake-remote caught',
+    hits: 2,
+    total: 5,
+    pct: 40,
+    kind: 'muted',
+  },
+];
+---
+
+<figure class="cb">
+  <div class="cb__chart">
+    {
+      rows.map((row) => (
+        <div class="cb__row">
+          <p class="cb__label">
+            {row.label}
+            <span class="cb__group">{row.group}</span>
+          </p>
+
+          <div class="cb__track">
+            <span
+              class:list={['cb__bar', row.kind && `cb__bar--${row.kind}`]}
+              style={`width:${row.pct}%`}
+            />
+          </div>
+
+          <p class="cb__value">
+            {row.hits} of {row.total}
+            <span class="cb__pct">{row.pct}%</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <figcaption class="caption">
+    Hand-labeled sets: 120 postings the title rules removed, 45 for the
+    experience check (27 kill, 18 keep) and 45 for the remote check (5 kill, 40
+    keep). Percentages carry 95% Wilson intervals, which hold up at these
+    sample sizes; the write-up lists them.
+  </figcaption>
+</figure>
+
+<style>
+  .cb {
+    margin: 0;
+    /* sizes itself off its own box, so it works full width on a write-up and
+       in a half-width column on /projects/ */
+    container-type: inline-size;
+  }
+
+  /* narrow: the label and the count share the top line, the bar runs full
+     width under them */
+  .cb__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    padding: var(--space-16) 0;
+  }
+
+  .cb__label {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* which filter the row belongs to */
+  .cb__group {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .cb__value {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* the count leads, the percentage follows it */
+  .cb__pct {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .cb__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    height: 14px;
+    min-width: 0;
+    /* the full sample, so a short bar reads as a share and not as a gap */
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cb__bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--color-text);
+  }
+
+  /* the result the page is making a point about */
+  .cb__bar--highlight {
+    background: var(--color-highlight);
+  }
+
+  /* the weakest result. it stays on the page; it is just not shouted. */
+  .cb__bar--muted {
+    background: var(--color-border);
+    border: 1px solid var(--color-muted);
+  }
+
+  @container (min-width: 560px) {
+    .cb__row {
+      grid-template-columns: 14rem 1fr 6.5rem;
+    }
+
+    .cb__track {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .cb__value {
+      grid-column: 3;
+    }
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+// IntervalChart.astro
+// the FFApp evidence: how much the model cut projection error against the
+// recent-average baseline, with the 95% confidence interval drawn.
+//
+// a thick bar is the interval and a circle is the estimate. the axis starts at
+// zero and the value is printed at the right, per the design guide. drawing
+// uncertainty honestly is the point of this chart, so the bar is the main mark
+// and the circle sits on top of it.
+//
+// every figure matches the Results table in src/content/projects/ffapp.md.
+
+const AXIS_MAX = 15; // percent
+const gridlines = [0, 5, 10, 15];
+
+// a percentage value, as a percentage of the axis
+function x(value: number): number {
+  return (value / AXIS_MAX) * 100;
+}
+
+const rows = [
+  { label: 'QB', n: '2,044', est: 10.2, lo: 6.8, hi: 13.4 },
+  { label: 'TE', n: '1,777', est: 6.4, lo: 4.6, hi: 8.5 },
+  { label: 'WR', n: '4,797', est: 6.0, lo: 4.8, hi: 7.2 },
+  { label: 'RB', n: '3,194', est: 5.7, lo: 4.4, hi: 7.1 },
+  {
+    label: 'All positions',
+    n: '11,812',
+    est: 7.0,
+    lo: 5.7,
+    hi: 8.2,
+    total: true,
+  },
+];
+
+// one decimal everywhere, so 6.0% does not render as 6%
+const fmt = (value: number) => value.toFixed(1);
+---
+
+<figure class="ic">
+  <div class="ic__chart">
+    {
+      rows.map((row) => (
+        <div class:list={['ic__row', { 'ic__row--total': row.total }]}>
+          <p class="ic__label">
+            {row.label} <span class="ic__n">({row.n})</span>
+          </p>
+
+          <div class="ic__track">
+            {gridlines.map((line) => (
+              <span class="ic__grid" style={`left:${x(line)}%`} />
+            ))}
+
+            {/* the thick bar is the 95% interval */}
+            <span
+              class="ic__bar"
+              style={`left:${x(row.lo)}%;width:${x(row.hi - row.lo)}%`}
+            />
+
+            {/* the circle is the point estimate */}
+            <span class="ic__dot" style={`left:${x(row.est)}%`} />
+          </div>
+
+          <p class="ic__value">
+            {fmt(row.est)}%
+            <span class="ic__ci">
+              {fmt(row.lo)}–{fmt(row.hi)}%
+            </span>
+          </p>
+        </div>
+      ))
+    }
+
+    <div class="ic__row ic__row--axis">
+      <p class="ic__label" />
+      <div class="ic__axis">
+        {
+          gridlines.map((line, i) => (
+            <span
+              class:list={[
+                'ic__tick',
+                { 'ic__tick--first': i === 0 },
+                { 'ic__tick--last': i === gridlines.length - 1 },
+              ]}
+              style={`left:${x(line)}%`}
+            >
+              {line}%
+            </span>
+          ))
+        }
+      </div>
+      <p class="ic__value" />
+    </div>
+  </div>
+
+  <figcaption class="caption">
+    RMSE reduction vs. 16-week recent-average baseline across 11,812 held-out
+    player-games (2023–2026, half-PPR). Thick bars show 95% confidence
+    intervals; circles mark point estimates.
+  </figcaption>
+</figure>
+
+<style>
+  .ic {
+    margin: 0;
+    /* the chart sits full width on a write-up but in a half-width column on
+       /projects/, so it sizes itself off its own box and not the window */
+    container-type: inline-size;
+  }
+
+  /* narrow: the label and the value share the top line, the bar runs full
+     width under them. nothing is ever pushed off the screen. */
+  .ic__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-8) 0;
+  }
+
+  .ic__label {
+    grid-column: 1;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ic__n {
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .ic__value {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* the interval, printed under the estimate it belongs to */
+  .ic__ci {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .ic__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    height: 20px;
+    min-width: 0;
+  }
+
+  .ic__grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-border);
+  }
+
+  /* the axis starts at zero, and that line is the one that carries weight */
+  .ic__grid:first-of-type {
+    background: var(--color-muted);
+  }
+
+  .ic__bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 10px;
+    background: var(--color-text);
+  }
+
+  .ic__dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--color-background);
+    border: 2.5px solid var(--color-text);
+  }
+
+  /* the summary row: the one mark a reader should notice, set off by a rule */
+  .ic__row--total {
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--space-8);
+    padding-top: var(--space-16);
+  }
+
+  .ic__row--total .ic__bar {
+    background: var(--color-highlight);
+    height: 12px;
+  }
+
+  .ic__row--total .ic__dot {
+    border-color: var(--color-highlight);
+  }
+
+  .ic__row--total .ic__value {
+    color: var(--color-highlight);
+    font-weight: 800;
+  }
+
+  .ic__axis {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    height: 1.6rem;
+    min-width: 0;
+  }
+
+  .ic__row--axis {
+    padding-top: 0;
+  }
+
+  .ic__tick {
+    position: absolute;
+    top: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    white-space: nowrap;
+    /* centered on its own gridline, except at the two ends, where the label
+       would otherwise hang off the chart */
+    transform: translateX(-50%);
+  }
+
+  .ic__tick--first {
+    transform: none;
+  }
+
+  .ic__tick--last {
+    transform: translateX(-100%);
+  }
+
+  /* wide enough for one line per row: label, bar, value. below this the bar
+     drops under its label, which is what happens inside a two-column section.
+     a browser without container queries keeps the stacked layout, which is
+     the safe one. */
+  @container (min-width: 560px) {
+    .ic__row {
+      grid-template-columns: 10rem 1fr 5.5rem;
+    }
+
+    .ic__track,
+    .ic__axis {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .ic__value {
+      grid-column: 3;
+    }
+
+    .ic__n {
+      display: block;
+    }
+  }
+</style>

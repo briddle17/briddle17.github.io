@@ -1,0 +1,153 @@
+---
+// index.astro -> the / page
+// replaces the old index.md: the band and the results statement need more
+// structure than plain markdown gives (design guide, section 9).
+//
+// the order is fixed by the guide: band, then the statement, then selected
+// projects, then what is in progress, then one closing line. the band is kept
+// tight so the first rows of the statement are visible without scrolling on a
+// laptop.
+//
+// the lead here is deliberately not the resume summary word for word: home
+// speaks to recruiters, engineers arriving from github, and casual readers at
+// once, so it says what the work is before it says how much it moved.
+// "Selected projects" and "In progress" are the same two headings used on
+// /projects/, so the vocabulary matches across the site.
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitleBand from '../components/TitleBand.astro';
+import ResultsStatement from '../components/ResultsStatement.astro';
+import { SITE } from '../config';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const selected = [
+  {
+    title: 'Fantasy Football Projections',
+    href: `${base}/projects/ffapp/`,
+    detail:
+      'Probabilistic NFL/NBA projection engine in Python, FastAPI, and React. Cut forecast error 7.0% (95% CI 5.7–8.2%) across 11,812 held-out player-games from 2023–2026.',
+  },
+  {
+    title: 'Job Search Pipeline',
+    href: `${base}/projects/job-search-pipeline/`,
+    detail:
+      'Evaluated local LLM classifiers and rule filters on hand-labeled job postings in TypeScript and Ollama — catching 70% of experience mismatches (19 of 27) while keeping 97–100% of good matches across filters.',
+  },
+];
+
+const inProgress = [
+  {
+    title: 'CFPB Complaints Monitor',
+    detail:
+      'Tracks consumer financial complaint trends and institution response patterns with Postgres, dbt, and Tableau.',
+  },
+  {
+    title: 'NYC AP Warehouse',
+    detail:
+      'Models municipal accounts-payable disbursements into a tested dimensional warehouse with Postgres, dbt, and Power BI.',
+  },
+  {
+    title: 'Card Fraud Strategy',
+    detail:
+      'End-to-end transaction fraud modeling, threshold cost analysis, and drift monitoring in Python.',
+  },
+];
+---
+
+<BaseLayout title={SITE.name} description={SITE.role}>
+  <TitleBand
+    title={SITE.role}
+    lead="I build production SQL pipelines, reporting layers, and evaluated forecasting tools — most recently on 100M+ payment records at Enumerate, and now across open analytics engineering and modeling projects."
+    tight={true}
+    ctaHref={`${base}/resume/`}
+    ctaLabel="Read the resume"
+  >
+    {/* the side panel carries these on wide screens, so home only repeats
+        them where the panel has collapsed into a top bar */}
+    <p class="home-contact">
+      {SITE.location} · {SITE.relocation.toLowerCase()} ·{' '}
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </p>
+  </TitleBand>
+
+  <div class="page-body">
+    <ResultsStatement />
+
+    <h2>Selected projects</h2>
+    <p class="text-col">
+      The same habits, applied on my own time: each project below is tested
+      against a baseline, and the write-up reports the misses with the result.
+    </p>
+    <div class="detail-list">
+      {
+        selected.map((project) => (
+          <div class="detail-row">
+            <p class="detail-row__label">
+              <a href={project.href}>{project.title}</a>
+            </p>
+            <p class="detail-row__detail">{project.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+    {/* two ways on: deeper write-ups for a hiring manager, code for an
+        engineer who arrived from github */}
+    <p class="home-more">
+      <a href={`${base}/projects/`}>See all projects</a>
+      {' · '}
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+
+    <h2>In progress</h2>
+    <p class="text-col">
+      Three projects in the open, built in public as they go.
+    </p>
+    <div class="detail-list">
+      {
+        inProgress.map((project) => (
+          <div class="detail-row">
+            <p class="detail-row__label">{project.title}</p>
+            <p class="detail-row__detail">{project.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* one closing line, not a second contact block: the mobile footer
+        directly below already carries the full details */}
+    <p class="home-close text-col">
+      Based in {SITE.location} and open to relocation. Reach me at{' '}
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or browse code on{' '}
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-contact {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    max-width: var(--text-width);
+    margin: var(--space-16) 0 0;
+  }
+
+  /* above 900px the side panel already shows this, in the same place on
+     every page */
+  @media (min-width: 900px) {
+    .home-contact {
+      display: none;
+    }
+  }
+
+  .home-more {
+    margin: var(--space-16) 0 0;
+  }
+
+  /* the closing line sits where the old contact heading did, so the page
+     still ends on a clear next step */
+  .home-close {
+    margin: var(--space-64) 0 0;
+  }
+</style>

@@ -18,11 +18,19 @@ const projects = defineCollection({
     description: z.string(),
     tags: z.array(z.string()),
     status: z.enum(["completed", "in-progress"]),
-    image: z.string(), // path under public/, e.g. "/images/macro-tracker.png", or "TODO"
-    repo: z.string(), // full github url, or "TODO"
+    // image and repo are optional: leave the field out entirely until there is
+    // a real path or url. the pages only render them when they are present.
+    image: z.string().optional(), // path under public/, e.g. "/images/macro-tracker.png"
+    repo: z.string().optional(), // full github url
     // date stays a string for now so "TODO" passes. keep real dates in quotes,
     // e.g. "2026-12-01". to sort by date later, switch this to z.coerce.date()
     date: z.string(),
+    // draft: true hides the write-up from /projects/ and stops astro building
+    // its page at all. use it for write-ups that are still just a stub.
+    draft: z.boolean().default(false),
+    // order sets the position on /projects/ (lowest first). write-ups without
+    // an order fall to the back and sort by title.
+    order: z.number().default(99),
   }),
 });
 

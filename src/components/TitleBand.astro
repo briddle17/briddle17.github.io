@@ -1,0 +1,45 @@
+---
+// TitleBand.astro
+// the filled band at the top of a page: the title, up to two sentences, and at
+// most one button. it appears once per page, and it is the only loud thing on
+// the first screen.
+//
+//   <TitleBand title="..." lead="..." ctaHref="..." ctaLabel="Read the write-up" />
+//
+//   compact  smaller title, for about and resume (pages for reading)
+//   tight    less air above and below, for the same two pages
+//   <slot /> anything extra that belongs in the band, e.g. the contact line
+//            home repeats under its opening sentence
+
+interface Props {
+  title: string;
+  lead?: string;
+  compact?: boolean;
+  tight?: boolean;
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const { title, lead, compact, tight, ctaHref, ctaLabel } = Astro.props as Props;
+---
+
+<section class:list={['title-band', { 'title-band--tight': tight }]}>
+  <div class="title-band__inner">
+    <h1 class:list={['title', { 'title--compact': compact }]}>{title}</h1>
+
+    {lead && <p class="title-band__lead">{lead}</p>}
+
+    {
+      /* one button per band at most, and it says where it goes */
+      ctaHref && ctaLabel && (
+        <p class="title-band__cta">
+          <a class="btn" href={ctaHref}>
+            {ctaLabel}
+          </a>
+        </p>
+      )
+    }
+
+    <slot />
+  </div>
+</section>

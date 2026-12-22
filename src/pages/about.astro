@@ -1,0 +1,97 @@
+---
+// about.astro -> the /about/ page
+// replaces the old about.md, because the career timeline needs a component
+// (design guide, section 9).
+//
+// the page opens with the smaller title and the timeline drawn to scale, then
+// settles into a plain reading column. the paragraphs below started as the
+// ones from about.md and now carry the same role framing as home and the
+// resume, so the three pages read as one voice.
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitleBand from '../components/TitleBand.astro';
+import CareerTimeline from '../components/CareerTimeline.astro';
+import { SITE } from '../config';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="About"
+  description="BI and data analyst in Knoxville, TN, focused on reliable SQL, BI and analytics engineering for payments and financial data."
+>
+  <TitleBand
+    title="About"
+    lead="BI and analytics engineer in Knoxville, TN — turning messy payment and operational data into reliable reporting and honest models."
+    compact={true}
+    tight={true}
+  />
+
+  <div class="page-body">
+    {/* the timeline runs the full width of the reading area: the change in
+        width is what marks it as the evidence */}
+    <CareerTimeline />
+
+    <div class="prose about-prose">
+      <p>
+        I am a BI and analytics engineer in Knoxville, TN, focused on reliable
+        SQL, reporting layers, and data modeling for payments and financial
+        data.
+      </p>
+
+      <p>
+        I studied at the University of Tennessee's Haslam College of Business,
+        where I earned a B.S. in Business Analytics and Statistics (Dec 2022)
+        and an M.S. in Business Analytics (May 2024).
+      </p>
+
+      <p>
+        Most of my production work comes from Enumerate, a B2B SaaS fintech in
+        payments, where I was a Business Intelligence Analyst from Oct 2024 to
+        Aug 2025. I worked in a sharded SQL Server (T-SQL) environment holding
+        100M+ payment records: normalizing relational models and restructuring
+        joins to cut query run times by about 40–50%, replacing ad hoc pulls
+        with automated daily reporting pipelines for accounts receivable and
+        payable (AR/AP) and customer performance, and building ETL-style SQL
+        workflows that load normalized
+        reporting tables and calculate KPIs from live production data. I also
+        validated schemas and tested data integrity for that environment's
+        Azure-to-AWS migration, then reconfigured the reporting pipelines with
+        zero critical dashboard downtime. The dashboards on top of that work
+        were built in Power BI and Tableau.
+      </p>
+
+      <p>
+        Before that, I spent four years part-time at Apex Bank as an Operations
+        and Data Support Analyst, standardizing 1,500+ loan files into a single
+        digital format — which cleared a two-year backlog and cut document
+        retrieval time by about 40–50%.
+      </p>
+
+      <p>
+        Since Sep 2025 I have been building analytics projects of my own,
+        testing them against real baselines and publishing the misses alongside
+        the wins. The write-ups are on the{' '}
+        <a href={`${base}/projects/`}>projects page</a>, and the{' '}
+        <a href={`${base}/resume/`}>resume</a> has the full detail.
+      </p>
+
+      <p>
+        If any of that is useful to you, the{' '}
+        <a href={`${base}/projects/`}>projects</a> are the fastest way in, the
+        code is on{' '}
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>, and{' '}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> reaches me directly.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* the timeline is wide, so the reading column needs its own air above it */
+  .about-prose {
+    margin-top: var(--space-64);
+  }
+</style>

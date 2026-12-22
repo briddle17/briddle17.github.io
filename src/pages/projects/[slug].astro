@@ -2,14 +2,22 @@
 // projects/[slug].astro
 // one template for every write-up page. the [slug] in the file name means
 // astro makes one page per write-up and fills in its name:
-// macro-tracker.md -> /projects/macro-tracker/
+// ffapp.md -> /projects/ffapp/
+//
+// readers often land straight here from a link, so the band carries the
+// result and the main chart sits right under it, before the body text
+// (design guide, section 8).
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection, render } from "astro:content";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TitleBand from '../../components/TitleBand.astro';
+import IntervalChart from '../../components/IntervalChart.astro';
+import CountBars from '../../components/CountBars.astro';
+import { getCollection, render } from 'astro:content';
 
 // runs once at build time and tells astro which pages to make
 export async function getStaticPaths() {
-  const projects = await getCollection("projects");
+  // drafts get no page at all, so nothing can link to a half-written write-up
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
   const paths = [];
   for (const project of projects) {
     paths.push({ params: { slug: project.id }, props: { project } });
@@ -19,28 +27,105 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project); // the markdown body, turned into html
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// the front matter stores the status as a slug; the page shows it in words
+const statusLabel =
+  project.data.status === 'completed' ? 'Completed' : 'In progress';
+
+// "TODO" is a placeholder in a write-up that has not been cleaned up yet, so
+// it counts as missing for both of these
+const image =
+  project.data.image && project.data.image !== 'TODO'
+    ? project.data.image
+    : null;
+const repo =
+  project.data.repo && project.data.repo !== 'TODO' ? project.data.repo : null;
+
+// the one chart that backs this write-up, if it has one
+const hasChart =
+  project.id === 'ffapp' || project.id === 'job-search-pipeline';
+
+// what the front-matter image actually shows. a write-up with an image but no
+// entry here still renders it, with the title as the alt text, so adding an
+// image never breaks the build; it just reads better once described here.
+const figures: Record<string, { alt: string; caption: string }> = {
+  ffapp: {
+    alt:
+      'Dot-and-interval chart: the share of results landing inside the 80% outcome ranges, by position, for the held-out backtest and for four live 2026 weeks, against a dashed line at the 80% target.',
+    caption:
+      "How often results land inside the model's 80% outcome ranges, by position: the held-out 2023–2026 backtest beside four live 2026 weeks, against the 80% target.",
+  },
+};
+const figure = image ? figures[project.id] : undefined;
 ---
 
-<BaseLayout title={project.data.title}>
-  <article>
-    <h1>{project.data.title}</h1>
-    <p class="status">Status: {project.data.status}</p>
-    <p class="tags">Tags: {project.data.tags.join(", ")}</p>
-    <p>{project.data.description}</p>
+<BaseLayout title={project.data.title} description={project.data.description}>
+  <TitleBand title={project.data.title} lead={project.data.description}>
+    <p class="writeup-meta">
+      {statusLabel} · {project.data.tags.join(' · ')}
+      {repo && (
+        <>
+          {' · '}
+          <a href={repo}>Code on GitHub</a>
+        </>
+      )}
+    </p>
+  </TitleBand>
 
-    <!-- only show the image and repo link once they are filled in -->
+  <article class="page-body">
     {
-      project.data.image !== "TODO" && (
-        <img src={`${base}${project.data.image}`} alt={project.data.title} />
+      /* the evidence first, at the full width of the reading area. the change
+         in width is what marks it as the evidence. */
+      hasChart && (
+        <div class="writeup-chart">
+          {project.id === 'ffapp' && <IntervalChart />}
+          {project.id === 'job-search-pipeline' && <CountBars />}
+        </div>
       )
     }
+
+    <div class:list={['prose', { 'writeup-prose': hasChart }]}>
+      <Content />
+    </div>
+
     {
-      project.data.repo !== "TODO" && (
-        <p><a href={project.data.repo}>Code on GitHub</a></p>
+      image && (
+        <figure class="writeup-figure">
+          <img
+            src={`${base}${image}`}
+            alt={figure ? figure.alt : project.data.title}
+            loading="lazy"
+          />
+          {figure && <figcaption class="caption">{figure.caption}</figcaption>}
+        </figure>
       )
     }
-
-    <Content />
   </article>
 </BaseLayout>
+
+<style>
+  .writeup-meta {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    max-width: var(--text-width);
+    margin: var(--space-16) 0 0;
+  }
+
+  /* the chart above needs its own air before the reading column starts */
+  .writeup-prose {
+    margin-top: var(--space-64);
+  }
+
+  .writeup-figure {
+    margin: var(--space-64) 0 0;
+    max-width: var(--reading-area);
+  }
+
+  .writeup-figure img {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--color-border);
+  }
+</style>

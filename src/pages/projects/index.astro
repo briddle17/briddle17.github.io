@@ -1,33 +1,164 @@
 ---
 // projects/index.astro -> the /projects/ page
-// builds the list from every file in src/content/projects/.
-// to add a project, add a .md file there. you never edit this page by hand.
+// one claim-and-proof section per finished write-up: the finding and two
+// sentences on the left, the chart that backs it on the right.
+//
+// the list still comes from src/content/projects/, so adding a .md file adds a
+// section. the chart and the claim text are the only hand-written parts, keyed
+// off the project id, because only a finished project has a chart to show.
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection } from "astro:content";
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TitleBand from '../../components/TitleBand.astro';
+import IntervalChart from '../../components/IntervalChart.astro';
+import CountBars from '../../components/CountBars.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../../config';
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// get every write-up, then sort the list by title (a to z)
-const projects = await getCollection("projects");
-projects.sort((a, b) => a.data.title.localeCompare(b.data.title));
+// every write-up that is not a draft, lowest order first, then title a to z
+const projects = await getCollection('projects', ({ data }) => !data.draft);
+projects.sort(
+  (a, b) =>
+    a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+
+// the heading states the finding, not the project name (design guide, 2.4)
+const claims: Record<
+  string,
+  { finding: string; body: string[]; walkthrough?: string }
+> = {
+  ffapp: {
+    finding: 'Cut fantasy football projection error 7.0% across four held-out seasons',
+    body: [
+      'A projection engine in Python, FastAPI, and React, built on nflverse data from 2019–2026. Settings were tuned on 2019–2022 and the model was judged once on 2023–2026, so the held-out result could not be quietly tuned to.',
+      'The gain holds at every position and in every common scoring format, and four live weeks of 2026 scored in line with the backtest. A separate model gives Questionable players a tested probability of playing, cutting Brier score to 0.196 from 0.329.',
+    ],
+    walkthrough: `${base}/projects/ffapp/walkthrough/`,
+  },
+  'job-search-pipeline': {
+    finding: 'Evaluated local LLM classifiers with 97–100% retention of good matches',
+    body: [
+      'A TypeScript pipeline that screens job postings with rule filters and majority-vote local models run through Ollama. Every filter was scored against hand-labeled evaluation sets, with 95% Wilson intervals, so the precision and recall trade-off is measured rather than assumed.',
+      'The filters are tuned to protect good postings: the experience filter catches 70% of mismatched-seniority postings (19 of 27) while keeping all 18 good ones, and the weaker 2-of-5 remote filter stays in the chart because letting a bad posting through costs seconds of review, while throwing a good one out loses it for good.',
+    ],
+    walkthrough: `${base}/projects/job-search-pipeline/walkthrough/`,
+  },
+};
 ---
 
-<BaseLayout title="Projects">
-  <h1>Projects</h1>
+<BaseLayout
+  title="Projects"
+  description="Analytics projects measured against a baseline, with the intervals shown."
+>
+  <TitleBand
+    title="Projects"
+    lead="Selected analytics and engineering projects — each tested against a baseline, with uncertainty intervals and misses reported alongside the headline number."
+    tight={true}
+  />
 
-  <!-- astro html has no for loop, so .map() makes one <li> per project -->
-  <ul class="project-list">
+  <div class="page-body">
     {
-      projects.map((project) => (
-        <li class="project-card">
-          <h2>
-            <a href={`${base}/projects/${project.id}/`}>{project.data.title}</a>
-          </h2>
-          <p class="status">{project.data.status}</p>
-          <p>{project.data.description}</p>
-        </li>
-      ))
+      projects.map((project) => {
+        const claim = claims[project.id];
+        return (
+          <section class="claim-proof project-section">
+            <div>
+              <h2 class="project-finding">
+                {claim ? claim.finding : project.data.title}
+              </h2>
+              {claim ? (
+                claim.body.map((line) => <p>{line}</p>)
+              ) : (
+                <p>{project.data.description}</p>
+              )}
+              <p class="project-cta">
+                <a class="btn" href={`${base}/projects/${project.id}/`}>
+                  Read the write-up
+                </a>
+              </p>
+              {claim?.walkthrough && (
+                <p class="project-link">
+                  <a href={claim.walkthrough}>See the walkthrough</a>
+                </p>
+              )}
+            </div>
+
+            <div class="project-proof">
+              {project.id === 'ffapp' && <IntervalChart />}
+              {project.id === 'job-search-pipeline' && <CountBars />}
+            </div>
+          </section>
+        );
+      })
     }
-  </ul>
+
+    <h2>In progress</h2>
+    <p class="text-col">
+      Three projects in the open. The write-ups follow the same rule as the
+      ones above: a baseline, an interval, and the misses in the open.
+    </p>
+    <div class="detail-list">
+      <div class="detail-row">
+        <p class="detail-row__label">CFPB Complaints Monitor</p>
+        <p class="detail-row__detail">
+          Consumer financial complaint trends and institution response patterns,
+          loaded into Postgres and modeled in dbt with tests on every source and
+          staging layer, then surfaced in Tableau.
+        </p>
+      </div>
+      <div class="detail-row">
+        <p class="detail-row__label">NYC AP Warehouse</p>
+        <p class="detail-row__detail">
+          Municipal accounts-payable disbursements modeled into a dimensional
+          warehouse — Postgres and dbt with conformed dimensions, fact grain
+          documented, and schema tests in CI, reported through Power BI.
+        </p>
+      </div>
+      <div class="detail-row">
+        <p class="detail-row__label">Card Fraud Strategy</p>
+        <p class="detail-row__detail">
+          End-to-end transaction fraud modeling in Python: feature engineering,
+          threshold selection against a cost matrix rather than a single score,
+          and drift monitoring on the deployed model.
+        </p>
+      </div>
+    </div>
+    <p class="project-link">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>{' '}
+      has the active repos.
+    </p>
+  </div>
 </BaseLayout>
+
+<style>
+  .project-section {
+    margin-top: var(--space-64);
+  }
+
+  /* the first section already has the band above it */
+  .project-section:first-child {
+    margin-top: 0;
+  }
+
+  /* h2 carries 64px above it from global.css, which the section already
+     supplies here */
+  .project-finding {
+    margin-top: 0;
+  }
+
+  .project-cta {
+    margin: var(--space-24) 0 0;
+  }
+
+  .project-link {
+    margin: var(--space-16) 0 0;
+  }
+
+  /* on a phone the claim still comes first, then its proof */
+  .project-proof {
+    min-width: 0;
+  }
+</style>

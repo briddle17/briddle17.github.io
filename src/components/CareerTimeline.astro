@@ -1,0 +1,246 @@
+---
+// CareerTimeline.astro
+// the career path on /about/, drawn to scale: bars start and end on real dates
+// on a scale marked in years, and the two degrees are single points because
+// they mark a date and not a span.
+//
+// no legend: every bar and point is named by the label beside it (wide) or
+// above it (narrow). no javascript, no chart library.
+//
+// the strongest treatment goes to Enumerate and the quietest to Apex Bank,
+// per the design guide. weight and height carry that as well as color, so the
+// chart still reads with no color at all.
+
+// the scale: 1 Jan 2019 to 1 Jan 2027, so the 2026 tick has room for its label
+const START_YEAR = 2019;
+const MONTHS = 96; // 8 years
+
+// a date on the scale, as a percentage from the left edge
+function pos(year: number, month: number): number {
+  return (((year - START_YEAR) * 12 + (month - 1)) / MONTHS) * 100;
+}
+
+const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+// the three spans. "kind" picks the weight, not just the color.
+const spans = [
+  {
+    kind: 'quiet',
+    label: 'Apex Bank',
+    detail: 'Operations & Data Support Analyst (part-time) · May 2019 – May 2023',
+    from: pos(2019, 5),
+    to: pos(2023, 5),
+  },
+  {
+    kind: 'strong',
+    label: 'Enumerate',
+    detail: 'Business Intelligence Analyst, B2B SaaS fintech · Oct 2024 – Aug 2025',
+    from: pos(2024, 10),
+    to: pos(2025, 8),
+  },
+  {
+    kind: 'solid',
+    label: 'Independent analytics projects',
+    detail: 'Sep 2025 – Present',
+    from: pos(2025, 9),
+    to: pos(2026, 12),
+  },
+];
+
+// the two degrees: one date each, so they are points and not bars
+const points = [
+  {
+    label: 'B.S. Business Analytics & Statistics',
+    detail: 'University of Tennessee · Dec 2022',
+    at: pos(2022, 12),
+  },
+  {
+    label: 'M.S. Business Analytics',
+    detail: 'University of Tennessee · May 2024',
+    at: pos(2024, 5),
+  },
+];
+---
+
+<div class="ct">
+  {
+    spans.map((span) => (
+      <div class="ct__row">
+        <div class="ct__name">
+          <p class="ct__label">{span.label}</p>
+          <p class="ct__detail">{span.detail}</p>
+        </div>
+        <div class="ct__track">
+          <div
+            class:list={['ct__bar', `ct__bar--${span.kind}`]}
+            style={`left:${span.from}%;width:${span.to - span.from}%`}
+          />
+        </div>
+      </div>
+    ))
+  }
+
+  {
+    points.map((point) => (
+      <div class="ct__row">
+        <div class="ct__name">
+          <p class="ct__label">{point.label}</p>
+          <p class="ct__detail">{point.detail}</p>
+        </div>
+        <div class="ct__track">
+          {/* a circle, because a degree is a date and not a span */}
+          <svg class="ct__dot" viewBox="0 0 14 14" aria-hidden="true" style={`left:${point.at}%`}>
+            <circle cx="7" cy="7" r="5" />
+          </svg>
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="ct__row ct__row--axis">
+    <div class="ct__name" />
+    <div class="ct__axis">
+      {
+        years.map((year) => (
+          <span class={`ct__tick ct__tick--${year}`} style={`left:${pos(year, 1)}%`}>
+            {year}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .ct {
+    margin: var(--space-24) 0 0;
+  }
+
+  /* narrow: the name sits above its own bar, so there is still no legend */
+  .ct__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+    padding: var(--space-16) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .ct__label {
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ct__detail {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  /* the scale all the bars and points are drawn on */
+  .ct__track {
+    position: relative;
+    height: 18px;
+    min-width: 0;
+  }
+
+  .ct__bar {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    /* a span can be short, so never let one disappear */
+    min-width: 3px;
+  }
+
+  /* quietest: an outline, no weight */
+  .ct__bar--quiet {
+    height: 8px;
+    background: var(--color-border);
+    border: 1px solid var(--color-muted);
+  }
+
+  /* the solid present-day span */
+  .ct__bar--solid {
+    height: 12px;
+    background: var(--color-text);
+  }
+
+  /* the strongest treatment: tallest bar and the highlight */
+  .ct__bar--strong {
+    height: 16px;
+    background: var(--color-highlight);
+  }
+
+  .ct__dot {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+  }
+
+  .ct__dot circle {
+    fill: var(--color-background);
+    stroke: var(--color-text);
+    stroke-width: 2.5;
+  }
+
+  /* the year scale, under the last row */
+  .ct__axis {
+    position: relative;
+    height: 2.1rem;
+    border-top: 1px solid var(--color-border);
+    min-width: 0;
+  }
+
+  .ct__tick {
+    position: absolute;
+    top: 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    /* the label starts at its own tick, so nothing hangs off either edge */
+    padding-top: var(--space-8);
+    white-space: nowrap;
+  }
+
+  /* the tick mark itself */
+  .ct__tick::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 6px;
+    background: var(--color-border);
+  }
+
+  .ct__row--axis {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  /* on a phone the labels would touch, so three of them step aside. every
+     tick mark stays, so the scale is still complete. */
+  @media (max-width: 559px) {
+    .ct__tick--2020,
+    .ct__tick--2022,
+    .ct__tick--2024,
+    .ct__tick--2025 {
+      color: transparent;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ct__row {
+      grid-template-columns: 20rem 1fr;
+      gap: var(--space-24);
+      align-items: center;
+    }
+
+    .ct__track {
+      height: 22px;
+    }
+  }
+</style>

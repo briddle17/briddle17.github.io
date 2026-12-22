@@ -1,0 +1,186 @@
+---
+// ResultsStatement.astro
+// the opening evidence on home: what changed, where it happened, and how much.
+// laid out like a financial statement, with a double line closing the table.
+// the result column is plain English, not accounting notation, so it reads at
+// a glance.
+//
+// every figure here has to match the resume exactly, ranges included.
+// payments work leads, so the Enumerate rows come first.
+// this is the one table on the site with tinted rows.
+
+const rows = [
+  {
+    what: 'Query run times on 100M+ payment records',
+    where: 'Enumerate',
+    result: 'Down 40–50%',
+  },
+  {
+    what: 'Manual reporting per cycle (daily AR/AP pipelines)',
+    where: 'Enumerate',
+    result: '10–15 hrs saved',
+  },
+  {
+    what: 'Azure-to-AWS migration (100M+ records)',
+    where: 'Enumerate',
+    result: '0 downtime',
+  },
+  {
+    what: 'Loan document retrieval (1,500+ digitized files)',
+    where: 'Apex Bank',
+    result: 'Down 40–50%',
+  },
+  {
+    what: 'Projection error vs. baseline (11,812 player-games)',
+    where: 'FFApp',
+    result: 'Cut 7.0% error',
+  },
+];
+---
+
+<div class="results">
+  <table>
+    <thead>
+      <tr>
+        <th class="results__what" scope="col">What changed</th>
+        <th class="results__where" scope="col">Where</th>
+        <th class="results__change" scope="col">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td class="results__what">{row.what}</td>
+            <td class="results__where">{row.where}</td>
+            <td class="results__change">{row.result}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <p class="caption">
+    Every figure matches the resume, ranges included.
+  </p>
+</div>
+
+<style>
+  .results table {
+    width: 100%;
+    border-collapse: collapse;
+    /* a double line closes the statement */
+    border-bottom: 3px double var(--color-text);
+  }
+
+  .results th {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-muted);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-8);
+  }
+
+  .results td {
+    padding-block: var(--space-16);
+    vertical-align: baseline;
+  }
+
+  /* alternating tint, so a long row stays easy to follow across */
+  .results tbody tr:nth-child(odd) {
+    background: var(--color-row);
+  }
+
+  /* the horizontal insets live on the cell classes, so the tint reaches past
+     the text on both sides */
+  .results__what {
+    padding-left: var(--space-8);
+    padding-right: var(--space-16);
+  }
+
+  .results__where {
+    padding-right: var(--space-16);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .results__change {
+    padding-right: var(--space-8);
+    text-align: right;
+  }
+
+  /* the result is the second thing people see, after the title. the phrases
+     are words now, not just numbers, so the type is a step smaller to keep
+     each one on a single line. */
+  td.results__change {
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* narrow: "where" moves under the item it belongs to, so it is never lost.
+     the reading order in the html is already what we want, so the cells only
+     need placing on a two-column grid. */
+  @media (max-width: 899px) {
+    .results table,
+    .results thead,
+    .results tbody,
+    .results tr,
+    .results th,
+    .results td {
+      display: block;
+    }
+
+    .results tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: var(--space-16);
+      padding: var(--space-8);
+    }
+
+    .results th,
+    .results td {
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    .results thead tr {
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    /* "Where" needs no header of its own once it sits under the item */
+    .results thead .results__where {
+      display: none;
+    }
+
+    .results .results__what {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .results .results__where {
+      grid-column: 1;
+      grid-row: 2;
+      font-size: 0.95rem;
+    }
+
+    .results .results__change {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    /* no room to hold a phrase on one line at 360px, so let it wrap rather
+       than push the table wide */
+    td.results__change {
+      font-size: 1.05rem;
+      max-width: 8em;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+  }
+</style>

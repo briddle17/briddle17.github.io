@@ -1,0 +1,80 @@
+---
+// SidePanel.astro
+// the frame that never moves: the name, the four page links, then the contact
+// details. BaseLayout.astro includes it, so you edit the links here, once.
+//
+// on screens 900px and wider it is a full-height column that stays in view
+// while you scroll. below that it becomes a compact top bar and the contact
+// details move to .mobile-footer. both looks live in global.css.
+
+import { SITE } from '../config';
+
+// BASE_URL is the base path from astro.config.mjs ("/" for now).
+// strip the trailing slash so the links below join cleanly.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const links = [
+  { href: `${base}/`, label: 'Home' },
+  { href: `${base}/projects/`, label: 'Projects' },
+  { href: `${base}/about/`, label: 'About' },
+  { href: `${base}/resume/`, label: 'Resume' },
+];
+
+// which link to mark as the current page. trailing slashes are stripped from
+// both sides so "/projects" and "/projects/" count as the same page.
+const home = base || '/';
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isCurrent(href: string): boolean {
+  const target = href.replace(/\/+$/, '') || '/';
+  // home only matches itself, or every page would look current
+  if (target === home) return here === home;
+  // a write-up like /projects/ffapp/ keeps "Projects" marked
+  return here === target || here.startsWith(`${target}/`);
+}
+---
+
+<aside class="side-panel">
+  <p class="side-panel__name">
+    <a href={`${base}/`}>{SITE.name}</a>
+  </p>
+
+  <nav class="side-panel__nav" aria-label="Site">
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            <a
+              class="side-panel__link"
+              href={link.href}
+              aria-current={isCurrent(link.href) ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <!-- recruiters look for these first, so they stay in view on every page -->
+  <div class="side-panel__contact">
+    <p>{SITE.location}</p>
+    <p>{SITE.relocation}</p>
+    <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <p>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+    </p>
+    {
+      /* only rendered once SITE.linkedin has a url in it, so there is
+         never a dead link */
+      SITE.linkedin && (
+        <p>
+          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
+        </p>
+      )
+    }
+  </div>
+</aside>

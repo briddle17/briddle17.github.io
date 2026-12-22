@@ -1,29 +1,41 @@
 ---
 // BaseLayout.astro
-// the shared frame for every page: the <head>, the stylesheet, the navbar,
-// and a <main> box. each page's own content goes where <slot /> is.
+// the shared frame for every page: the <head>, the stylesheet, the side panel,
+// the <main> box and the narrow-screen footer. each page's own content goes
+// where <slot /> is.
 
-import Navbar from "../components/Navbar.astro";
-import { UNDER_CONSTRUCTION } from "../config";
-import "../styles/global.css";
+import SidePanel from '../components/SidePanel.astro';
+import { SITE, UNDER_CONSTRUCTION } from '../config';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  frontmatter?: { title?: string; description?: string };
+}
 
 // .astro pages pass the title as title="..."
-// .md pages (home, about, resume) pass it through their front matter
-const { title, frontmatter } = Astro.props;
+// .md pages (home, about, resume, write-ups) pass it through their front matter
+const { title, description, frontmatter } = Astro.props as Props;
 
-let pageTitle = "Portfolio";
-if (title) {
-  pageTitle = title;
-} else if (frontmatter && frontmatter.title) {
-  pageTitle = frontmatter.title;
-}
+const pageName = title || frontmatter?.title || 'Portfolio';
+const pageDescription = description || frontmatter?.description || SITE.role;
+
+// every tab reads "<page> — Brennan Riddle", except the pages whose own title
+// already says the name, which would otherwise read it twice
+let pageTitle = pageName.includes(SITE.name)
+  ? pageName
+  : `${pageName} — ${SITE.name}`;
 
 // show the placeholder only in a real build, never in npm run dev.
 // import.meta.env.PROD is true during npm run build and false during npm run dev.
 const showPlaceholder = UNDER_CONSTRUCTION && import.meta.env.PROD;
 if (showPlaceholder) {
-  pageTitle = "Portfolio in progress";
+  pageTitle = 'Portfolio in progress';
 }
+
+// the full url of this page, for the og:url tag
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
@@ -33,6 +45,11 @@ if (showPlaceholder) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {showPlaceholder && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
   </head>
   <body>
     {
@@ -43,10 +60,40 @@ if (showPlaceholder) {
         </main>
       ) : (
         <>
-          <Navbar />
-          <main>
-            <slot />
-          </main>
+          <a class="skip-link" href="#main-content">
+            Skip to content
+          </a>
+
+          <div class="site-shell">
+            <SidePanel />
+            <main id="main-content" class="site-main">
+              <slot />
+            </main>
+          </div>
+
+          {/* the panel shows these on wide screens; below 900px they live
+              down here instead (global.css hides whichever is redundant) */}
+          <footer class="mobile-footer">
+            <p>{SITE.name}</p>
+            <p>
+              {SITE.location} · {SITE.relocation}
+            </p>
+            <p>
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </p>
+            <p>
+              <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </p>
+            {SITE.linkedin && (
+              <p>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </p>
+            )}
+          </footer>
         </>
       )
     }
