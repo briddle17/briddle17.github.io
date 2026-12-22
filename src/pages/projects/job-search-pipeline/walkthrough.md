@@ -1,6 +1,6 @@
 ---
 layout: ../../../layouts/ProseLayout.astro
-title: "Job Search Pipeline — walkthrough"
+title: "Job Search Pipeline: a walkthrough"
 description: "A tour of the app: what to do today, which postings survived the filters, which to apply to next, and what happened after I did."
 ---
 
@@ -12,11 +12,11 @@ description: "A tour of the app: what to do today, which postings survived the f
 
 ![Today page: an 8-step daily checklist with outreach at the top, each step ticking itself off as the work is done, beside a daily target and streak counter](/images/job-pipeline-walkthrough/01-today.png)
 
-Today is the landing screen and the only page I need to open first. It is an 8-step daily checklist that ticks itself off as the work gets done, in the order the work actually matters: outreach first, because a referral beats a cold application; then the scheduled Discover sweep; follow-ups that came due; postings pending review; the unsure ones waiting to be graded; the ranked To apply list; anything I applied to outside the app, logged back in; and an end-of-day summary.
+Today is the landing screen and the only page I need to open first. It is an 8-step daily checklist that ticks itself off as the work gets done, ordered by what actually matters. Outreach comes first, because a referral beats a cold application. Then the scheduled Discover sweep, any follow-ups that came due, and the postings sitting in review. After that come the unsure ones waiting to be graded, the ranked To apply list, and anything I applied to outside the app, logged back in. An end-of-day summary closes it out.
 
-Putting outreach at the top was deliberate. Left to myself I do the easy step — scrolling a queue — and skip the one that works.
+Putting outreach at the top was deliberate. Left to myself I do the easy step, scrolling a queue, and skip the one that works.
 
-Beside the checklist sit three numbers: the daily application target, a 7-day count, and a streak. The streak is the only gamified thing in the app, and it exists because the failure mode of a job search is not a bad day, it is a quiet week.
+Beside the checklist sit three numbers: the daily application target, a 7-day count, and a streak. The streak is the only gamified thing in the app, and it is there because a job search rarely falls apart in a single bad day. It falls apart over a quiet week.
 
 ## 2. Triage survivors in Review
 
@@ -24,11 +24,11 @@ Beside the checklist sit three numbers: the daily application target, a 7-day co
 
 Review is where I see a posting for the first time. Instead of the posting itself, each card leads with the four-line summary gemma4:e4b wrote: WHAT the job is, WHY it exists, WHO they want, and the REQUIREMENTS. Four lines is enough to reject most postings without ever reading the original.
 
-Chips carry the rest: Tier, Remote, pay against my city floor, and which ATS it came from. Green chips say why something survived; amber flag chips say what is off about it. A posting that cleared every filter but pays under the floor shows both at once, which is the point — I would rather see the tension than have the app resolve it for me.
+Chips carry the rest: Tier, Remote, pay against my city floor, and which ATS it came from. Green chips say why something survived; amber flag chips say what is off about it. A posting that cleared every filter but pays under the floor shows both at once, which is the point. I would rather see the tension than have the app quietly resolve it for me.
 
 Triage is keyboard-only: **G** grade, **A** apply, **D** discard, **U** unsure, **J**/**K** to move. A pass of 40 postings takes a few minutes.
 
-The review-assist chip shows the logistic-regression score, and it shows its own caveat. It offers bulk discard only at p ≤ 0.05, where held-out precision was 100% — but on 7 to 15 postings, which is not enough to trust unattended. So the chip advises and I still press the key.
+The review-assist chip shows the logistic-regression score, and it shows its own caveat. It offers bulk discard only at p ≤ 0.05, where held-out precision was 100%, but that was on 7 to 15 postings, which is not enough to trust unattended. So the chip advises and I still press the key.
 
 ## 3. Work down the To apply queue
 
@@ -38,7 +38,7 @@ To apply is the ranked queue, and every row carries what I need to decide whethe
 
 The apply kit is checked by deterministic code with no model in the loop: it verifies each claim in the kit against what my CV actually says, so a generated bullet cannot quietly invent a year of experience I don't have.
 
-Two sorts matter. **Best fit** orders by the grade. **Quick wins** orders by the time estimate, which is the sort I use when I have 20 minutes and the alternative is applying to nothing. A keyboard apply session walks the queue, and a Chrome MV3 extension autofills the forms — I still read and submit each one myself.
+Two sorts matter. **Best fit** orders by the grade. **Quick wins** orders by the time estimate, which is the sort I use when I have 20 minutes and the alternative is applying to nothing. A keyboard apply session walks the queue, and a Chrome MV3 extension autofills the forms, but I still read and submit each one myself.
 
 ## 4. Track outcomes and funnel rates in Applications
 
@@ -46,7 +46,7 @@ Two sorts matter. **Best fit** orders by the grade. **Quick wins** orders by the
 
 Applications is the record of what happened. Each one moves through 8 statuses, follow-ups are scheduled automatically, and anything that goes quiet gets flagged stale and then ghosted rather than sitting in the list looking live.
 
-Each row keeps the grader's Gaps & talking points, which is what the grading step is actually for — not the score, but the sentence about what my CV doesn't cover, ready before a screening call. A contact finder sits alongside for the outreach step on Today.
+Each row keeps the grader's Gaps & talking points, which is what the grading step is really for. The score matters less than having a plain sentence about what my CV doesn't cover, ready before a screening call. A contact finder sits alongside for the outreach step on Today.
 
 The expanded Measures panel breaks applications into weekly cohorts with response rates. Any rate computed on fewer than 5 applications is greyed out. An early 50% response rate from 2 applications is the kind of number that would have had me rewriting a CV that was fine, so the app refuses to print it in black.
 
@@ -56,7 +56,7 @@ The expanded Measures panel breaks applications into weekly cohorts with respons
 
 Runs is the machine room. The Discover card fires a sweep across the enabled adapters; the Grade card sends the queued survivors to Claude in batches of 8 and shows how many are waiting.
 
-Discover runs on a Windows scheduled task each morning and makes zero Claude calls — all of the filtering is rules plus local models, so the expensive step only ever sees postings I chose to send. Refresh rankings re-sorts everything with zero LLM calls too, because the bucketing and every ranking adjustment live in deterministic code. Changing my pay floor re-ranks the whole list instantly.
+Discover runs on a Windows scheduled task each morning and makes zero Claude calls. All of the filtering is rules plus local models, so the expensive step only ever sees postings I chose to send. Refresh rankings re-sorts everything with zero LLM calls too, because the bucketing and every ranking adjustment live in deterministic code. Changing my pay floor re-ranks the whole list instantly.
 
 The Maintenance menu is tiered by how destructive each action is, so clearing a cache and wiping the posting store are not adjacent buttons.
 

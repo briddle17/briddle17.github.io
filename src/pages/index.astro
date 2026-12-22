@@ -32,7 +32,7 @@ const selected = [
     title: 'Job Search Pipeline',
     href: `${base}/projects/job-search-pipeline/`,
     detail:
-      'Evaluated local LLM classifiers and rule filters on hand-labeled job postings in TypeScript and Ollama — catching 70% of experience mismatches (19 of 27) while keeping 97–100% of good matches across filters.',
+      'Local LLM classifiers and rule filters scored on hand-labeled job postings, built in TypeScript with Ollama. The filters catch 70% of experience mismatches (19 of 27) and keep 97–100% of the good matches.',
   },
 ];
 
@@ -58,7 +58,7 @@ const inProgress = [
 <BaseLayout title={SITE.name} description={SITE.role}>
   <TitleBand
     title={SITE.role}
-    lead="I build production SQL pipelines, reporting layers, and evaluated forecasting tools — most recently on 100M+ payment records at Enumerate, and now across open analytics engineering and modeling projects."
+    lead="I build production SQL pipelines and reporting layers, and I test the models I put on top of them. Most recently on 100M+ payment records at Enumerate, and now on open analytics engineering projects of my own."
     tight={true}
     ctaHref={`${base}/resume/`}
     ctaLabel="Read the resume"
@@ -76,8 +76,8 @@ const inProgress = [
 
     <h2>Selected projects</h2>
     <p class="text-col">
-      The same habits, applied on my own time: each project below is tested
-      against a baseline, and the write-up reports the misses with the result.
+      Same habits, on my own time. Every project below has a baseline it had to
+      beat, and the write-up says where it fell short.
     </p>
     <div class="detail-list">
       {
@@ -101,7 +101,7 @@ const inProgress = [
 
     <h2>In progress</h2>
     <p class="text-col">
-      Three projects in the open, built in public as they go.
+      Three more I am building in public as they go.
     </p>
     <div class="detail-list">
       {

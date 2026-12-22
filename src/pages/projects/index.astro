@@ -40,25 +40,25 @@ const claims: Record<
   'job-search-pipeline': {
     finding: 'Evaluated local LLM classifiers with 97–100% retention of good matches',
     body: [
-      'A TypeScript pipeline that screens job postings with rule filters and majority-vote local models run through Ollama. Every filter was scored against hand-labeled evaluation sets, with 95% Wilson intervals, so the precision and recall trade-off is measured rather than assumed.',
+      'A TypeScript pipeline that screens job postings with rule filters and majority-vote local models run through Ollama. Every filter was scored against hand-labeled evaluation sets, with 95% Wilson intervals, so I know what the precision and recall trade-off costs instead of guessing at it.',
       'The filters are tuned to protect good postings: the experience filter catches 70% of mismatched-seniority postings (19 of 27) while keeping all 18 good ones, and the weaker 2-of-5 remote filter stays in the chart because letting a bad posting through costs seconds of review, while throwing a good one out loses it for good.',
     ],
     walkthrough: `${base}/projects/job-search-pipeline/walkthrough/`,
   },
   'tsql-postgres-guide': {
     finding:
-      'Documented the T-SQL to Postgres differences that change the answer, not the syntax',
+      'Documented the T-SQL to Postgres differences that silently change your results',
     body: [
-      'A field guide for payments and BI analytics, distilled from moving my own queries off SQL Server habits: window frames, date arithmetic, safe casting, and reconciliation NULLs. Each entry pairs the T-SQL form with the Postgres one and names the wrong answer it produces.',
-      'The four areas it covers are the ones that fail quietly — ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing.',
+      'A field guide for payments and BI analytics, written while moving my own queries off SQL Server habits: window frames, date arithmetic, safe casting, and reconciliation NULLs. Each entry pairs the T-SQL form with the Postgres one and names the wrong answer it produces.',
+      'The four areas it covers all go wrong without throwing an error: ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing.',
     ],
   },
   'cfpb-payments-brief': {
     finding:
       'Found the growth in 40,977 payments complaints is wallet friction, not fraud',
     body: [
-      'A 12-month slice of CFPB complaints about money transfer, virtual currency and money service products, Dec 2025 to Nov 2026, pulled as a full population rather than a sample: 40,977 complaints from 482 companies, verified against the API count so it had not hit the 100,000-row export cap.',
-      'Second-half volume rose 10.6% over the first half, but fraud or scam — still the largest category at 29.0% — was flat. The growth is in wallet account management (+51.8%) and funds availability (+25.1%). On response quality, 97.68% of complaints were answered on time, which makes TClub Inc stand out at 9.8% on 450 complaints and 25.63 days to route against 2.03 overall.',
+      'A 12-month slice of CFPB complaints about money transfer, virtual currency and money service products, Dec 2025 to Nov 2026, pulled as the full population instead of a sample: 40,977 complaints from 482 companies, verified against the API count so it had not hit the 100,000-row export cap.',
+      'Second-half volume rose 10.6% over the first half, but fraud or scam complaints stayed flat even though they are still the largest category at 29.0%. The growth is in wallet account management (+51.8%) and funds availability (+25.1%). On response quality, 97.68% of complaints were answered on time, which makes TClub Inc stand out at 9.8% on 450 complaints and 25.63 days to route against 2.03 overall.',
     ],
   },
 };
@@ -80,7 +80,7 @@ const withChart = new Set([
 >
   <TitleBand
     title="Projects"
-    lead="Selected analytics and engineering projects — each tested against a baseline, with uncertainty intervals and misses reported alongside the headline number."
+    lead="Selected analytics and engineering projects. Each one had a baseline to beat, and every write-up gives the uncertainty interval and what went wrong next to the headline number."
     tight={true}
   />
 
@@ -128,8 +128,9 @@ const withChart = new Set([
 
     <h2>In progress</h2>
     <p class="text-col">
-      Three projects in the open. The write-ups follow the same rule as the
-      ones above: a baseline, an interval, and the misses in the open.
+      Three projects I am still building. Their write-ups will follow the same
+      rule as the ones above: a baseline, an interval, and an honest account of
+      what did not work.
     </p>
     <div class="detail-list">
       <div class="detail-row">
@@ -146,15 +147,15 @@ const withChart = new Set([
         <p class="detail-row__label">NYC AP Warehouse</p>
         <p class="detail-row__detail">
           Municipal accounts-payable disbursements modeled into a dimensional
-          warehouse — Postgres and dbt with conformed dimensions, fact grain
-          documented, and schema tests in CI, reported through Power BI.
+          warehouse in Postgres and dbt: conformed dimensions, a documented
+          fact grain, and schema tests in CI, reported through Power BI.
         </p>
       </div>
       <div class="detail-row">
         <p class="detail-row__label">Card Fraud Strategy</p>
         <p class="detail-row__detail">
           End-to-end transaction fraud modeling in Python: feature engineering,
-          threshold selection against a cost matrix rather than a single score,
+          threshold selection against a cost matrix instead of a single score,
           and drift monitoring on the deployed model.
         </p>
       </div>

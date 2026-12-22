@@ -21,11 +21,11 @@ const { title, description, frontmatter } = Astro.props as Props;
 const pageName = title || frontmatter?.title || 'Portfolio';
 const pageDescription = description || frontmatter?.description || SITE.role;
 
-// every tab reads "<page> — Brennan Riddle", except the pages whose own title
+// every tab reads "<page> · Brennan Riddle", except the pages whose own title
 // already says the name, which would otherwise read it twice
 let pageTitle = pageName.includes(SITE.name)
   ? pageName
-  : `${pageName} — ${SITE.name}`;
+  : `${pageName} · ${SITE.name}`;
 
 // show the placeholder only in a real build, never in npm run dev.
 // import.meta.env.PROD is true during npm run build and false during npm run dev.

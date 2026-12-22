@@ -9,7 +9,7 @@ order: 2
 
 **The pipeline's filters almost never throw out a good posting.** Each filter wrongly removed between 0 and 3% of the good postings in its labeled sample. The price is that some bad postings get through, and I measured how many. Every filter step runs on a local model, so only the survivors reach Claude for grading.
 
-Three findings support that:
+Three things came out of testing them:
 
 1. **The filters protect good postings.** On my own labels, the experience check wrongly killed 0 of 18 good postings and the remote check 1 of 40. Of 120 postings the title rules removed, 1 should have been kept.
 2. **The misses are deliberate.** The experience check catches 70% of postings that ask for too much experience. The remote check catches only 2 of 5 fake-remote postings. A bad posting that gets through costs me seconds in review. A good posting thrown out is gone for good.
@@ -33,8 +33,8 @@ Job boards produce thousands of postings a week, and almost all are wrong for me
 
 1. **Rules first:** deduplication, posting age, and title keyword lists. In one sweep, the title stage removed 1,212 of the 1,254 postings that reached it.
 2. **Local models second,** on the survivors: four narrow calls across two models run through Ollama with thinking off. qwen2.5:14b answers the remote mismatch question, reads the stated years of experience (required and preferred), and pulls pay out of unstructured text. gemma4:e4b writes the four-line WHAT/WHY/WHO/REQUIREMENTS summary.
-3. **Review:** I triage the survivors in a 5-tab local review app. A free logistic-regression review-assist score sits beside each posting — time-honest AUC 0.62 to 0.71 — flagging likely discards at p ≤ 0.10 and offering bulk discard only at p ≤ 0.05, where held-out precision was 100% on a small sample of 7 to 15 postings.
-4. **Grading:** Claude Sonnet scores the postings I keep against my CV, in batches of 8 at medium effort. Batching cut token cost about 60% and ran about 40% faster than single calls. Low effort was tested and rejected: it dropped a healthcare exclusion and the staffing-agency flags, and moved 3 of 6 buckets. The model returns five 0–5 sub-scores, including employer_credibility, where a score of 2 or below caps the fit. Deterministic code then does the averaging, bucketing and every ranking adjustment — pay against a city floor, freshness and stale caps, staffing, a geography cap, an experience penalty, reach titles, and a promotion gate — so reranking runs with zero LLM calls.
+3. **Review:** I triage the survivors in a 5-tab local review app. A free logistic-regression review-assist score sits beside each posting (time-honest AUC 0.62 to 0.71), flagging likely discards at p ≤ 0.10 and offering bulk discard only at p ≤ 0.05, where held-out precision was 100% on a small sample of 7 to 15 postings.
+4. **Grading:** Claude Sonnet scores the postings I keep against my CV, in batches of 8 at medium effort. Batching cut token cost about 60% and ran about 40% faster than single calls. Low effort was tested and rejected: it dropped a healthcare exclusion and the staffing-agency flags, and moved 3 of 6 buckets. The model returns five 0–5 sub-scores, including employer_credibility, where a score of 2 or below caps the fit. Deterministic code then does the averaging, bucketing and every ranking adjustment: pay against a city floor, freshness and stale caps, staffing, a geography cap, an experience penalty, reach titles, and a promotion gate. Because all of that lives in code, reranking runs with zero LLM calls.
 
 The local model ran each check 3 times per posting, and the majority vote counted. Intervals below are 95% Wilson intervals, which hold up at small sample sizes.
 

@@ -14,7 +14,7 @@ This page tours the app. For how accurate the projections are and how I tested t
 
 ![Today page: every suggested move ranked by how much it changes the title odds, with an Injury Watch panel beside it](/images/ffapp-walkthrough/today.png)
 
-Today is the landing screen, and it is the one page that answers "what should I actually do." Every suggestion — a lineup swap, a waiver claim, a trade — is ranked in the same unit: how much it changes my chance of winning the title. That makes a start/sit call and a roster move directly comparable, instead of living on separate pages in different currencies.
+Today is the landing screen, and it is the one page that answers "what should I actually do." Every suggestion (a lineup swap, a waiver claim, a trade) is ranked in the same unit: how much it changes my chance of winning the title. That makes a start/sit call and a roster move directly comparable, instead of living on separate pages in different currencies.
 
 Injury Watch sits beside it. Each Questionable player shows his probability of playing and the practice report behind it, written out plainly as "DNP Wed · Limited Thu," so I can see whether a 70% is a hopeful 70% or a trending-up one. It refreshes every 4 minutes once kickoff is 90 minutes away.
 
@@ -68,7 +68,7 @@ The Waiver Wire ranks free agents by the points they would add to *my* best line
 
 Trade Finder searches the league for deals, rebuilding both teams' best lineups for every remaining week, before and after, and estimating whether the other manager would say yes.
 
-Its most useful behavior is refusing. When no available deal improves the metric I asked it to improve, it says that up front and then lists the options that cost the least, rather than dressing up a bad trade as a recommendation.
+Its most useful behavior is refusing. When no available deal improves the metric I asked it to improve, it says so up front and then lists the options that cost the least. It will not dress up a bad trade as a recommendation.
 
 ## 9. Separate skill from luck
 
@@ -80,7 +80,7 @@ The League Analyzer compares each team's wins with the wins its scoring would no
 
 ![Receipts page: a season decision grade of A despite a 6 and 8 record](/images/ffapp-walkthrough/receipts.png)
 
-Receipts grades my lineup choices on what was known at kickoff. It compares what I started against the lineup that gave the best chance of winning that week, over 20,000 simulations, so it asks the same question Start/Sit and the Optimizer do. A good call can still lose: here my decisions earn an A, the best in the league, with a 6–8 record. The grade is measured against the app's own model, so it says how closely I followed good odds, not that the model is right.
+Receipts grades my lineup choices on what was known at kickoff. It compares what I started against the lineup that gave the best chance of winning that week, over 20,000 simulations, so it asks the same question Start/Sit and the Optimizer do. A good call can still lose: here my decisions earn an A, the best in the league, with a 6–8 record. The grade is measured against the app's own model, so all it really says is how closely I followed the odds the model gave me. It is not proof the model was right.
 
 ## The same app also covers basketball
 
@@ -88,7 +88,7 @@ Receipts grades my lineup choices on what was known at kickoff. It compares what
 
 Basketball runs on its own projection model inside the same interface. The pages change with the league's format: weekly lock-in, categories, points or best ball.
 
-Because absences matter more in a multi-game week, a player who sits tends to stay out for the next game rather than being re-rolled, and the minutes he frees go to the teammates who actually replace him.
+Because absences matter more in a multi-game week, a player who sits tends to stay out for the next game too, instead of having his status re-rolled from scratch, and the minutes he frees go to the teammates who actually replace him.
 
 The basketball numbers come with two caveats I found in the 2025–26 backtest. Win chances were overconfident at the extremes, so the interface clamps them to 2–98% instead of showing a near-certainty the data doesn't support. Best-ball season totals also ran high, because drafted stars were assumed to play more often than they did.
 
