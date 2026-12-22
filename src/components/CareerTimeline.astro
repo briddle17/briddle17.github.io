@@ -1,11 +1,18 @@
 ---
 // CareerTimeline.astro
-// the career path on /about/, drawn to scale: bars start and end on real dates
-// on a scale marked in years, and the two degrees are single points because
-// they mark a date and not a span.
+// the career path on /about/, drawn to scale on ONE rail: every bar, every
+// degree and every year tick share a single 2019-2027 line, so the reader
+// sees one career and not five charts.
 //
-// no legend: every bar and point is named by the label beside it (wide) or
-// above it (narrow). no javascript, no chart library.
+// wide: work spans sit on the rail, their names stacked above it; the two
+// degrees are circles on that same rail with their names below it. each name
+// is tied to its mark by a thin vertical tick, and the names sit in lanes so
+// nothing ever lands on top of anything else.
+//
+// narrow: the same five entries become one vertical rail in date order.
+//
+// no legend: every bar and point is named by the label beside it. no
+// javascript, no chart library.
 //
 // the strongest treatment goes to Enumerate and the quietest to Apex Bank,
 // per the design guide. weight and height carry that as well as color, so the
@@ -22,6 +29,23 @@ function pos(year: number, month: number): number {
 
 const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
+// a label is anchored to one edge of itself, at the point it names:
+//   'left'  -> the label starts at x and reads rightwards
+//   'right' -> the label ends at x and reads leftwards
+// the anchored edge is where the connector tick drops from, and anchoring on
+// the far side of the mark is what keeps a label off the right edge of the
+// chart. lane is the row it sits in, counting away from the rail.
+type Side = 'left' | 'right';
+
+// width is capped twice: once in rem, and once by the room left between the
+// anchor and the edge it reads towards, so a label can never overflow.
+function labelStyle(x: number, side: Side, cap: string): string {
+  const at = x.toFixed(3);
+  return side === 'left'
+    ? `left:${at}%;--maxw:min(${cap},calc(100% - ${at}% - 10px))`
+    : `right:calc(100% - ${at}%);--maxw:min(${cap},calc(${at}% - 10px))`;
+}
+
 // the three spans. "kind" picks the weight, not just the color.
 const spans = [
   {
@@ -30,6 +54,10 @@ const spans = [
     detail: 'Operations & Data Support Analyst (part-time) · May 2019 – May 2023',
     from: pos(2019, 5),
     to: pos(2023, 5),
+    // named from its first day, which is the far left of the chart
+    anchor: pos(2019, 5),
+    side: 'left' as Side,
+    lane: 1,
   },
   {
     kind: 'strong',
@@ -37,6 +65,10 @@ const spans = [
     detail: 'Business Intelligence Analyst, B2B SaaS fintech · Oct 2024 – Aug 2025',
     from: pos(2024, 10),
     to: pos(2025, 8),
+    // named from its last day: this far right, a label has to read leftwards
+    anchor: pos(2025, 8),
+    side: 'right' as Side,
+    lane: 2,
   },
   {
     kind: 'solid',
@@ -44,85 +76,129 @@ const spans = [
     detail: 'Sep 2025 – Present',
     from: pos(2025, 9),
     to: pos(2026, 12),
+    anchor: pos(2026, 12),
+    side: 'right' as Side,
+    lane: 3,
   },
 ];
 
-// the two degrees: one date each, so they are points and not bars
+// the two degrees: one date each, so they are points and not bars. they take
+// opposite sides, which is what keeps the second one's tick clear of the
+// first one's words.
 const points = [
   {
     label: 'B.S. Business Analytics & Statistics',
     detail: 'University of Tennessee · Dec 2022',
     at: pos(2022, 12),
+    side: 'right' as Side,
+    lane: 2,
   },
   {
     label: 'M.S. Business Analytics',
     detail: 'University of Tennessee · May 2024',
     at: pos(2024, 5),
+    side: 'left' as Side,
+    lane: 1,
   },
+];
+
+// the narrow layout: the same five entries, one rail, in date order
+const entries = [
+  { kind: 'quiet', label: spans[0].label, detail: spans[0].detail },
+  { kind: 'point', label: points[0].label, detail: points[0].detail },
+  { kind: 'point', label: points[1].label, detail: points[1].detail },
+  { kind: 'strong', label: spans[1].label, detail: spans[1].detail },
+  { kind: 'solid', label: spans[2].label, detail: spans[2].detail },
 ];
 ---
 
 <div class="ct">
-  {
-    spans.map((span) => (
-      <div class="ct__row">
-        <div class="ct__name">
-          <p class="ct__label">{span.label}</p>
-          <p class="ct__detail">{span.detail}</p>
-        </div>
-        <div class="ct__track">
+  {/* ---- wide: one horizontal rail ---- */}
+  <div class="ct__plot">
+    {/* the work names, stacked above the rail */}
+    <div class="ct__above">
+      {
+        spans.map((span) => (
+          <div
+            class:list={['ct__name', `ct__lane--${span.lane}`, `ct__name--${span.side}`]}
+            style={labelStyle(span.anchor, span.side, '26rem')}
+          >
+            <p class="ct__label">{span.label}</p>
+            <p class="ct__detail">{span.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* the rail itself: one line, every mark on it */}
+    <div class="ct__rail">
+      {
+        spans.map((span) => (
           <div
             class:list={['ct__bar', `ct__bar--${span.kind}`]}
-            style={`left:${span.from}%;width:${span.to - span.from}%`}
+            style={`left:${span.from.toFixed(3)}%;width:${(span.to - span.from).toFixed(3)}%`}
           />
-        </div>
-      </div>
-    ))
-  }
-
-  {
-    points.map((point) => (
-      <div class="ct__row">
-        <div class="ct__name">
-          <p class="ct__label">{point.label}</p>
-          <p class="ct__detail">{point.detail}</p>
-        </div>
-        <div class="ct__track">
-          {/* a circle, because a degree is a date and not a span */}
-          <svg class="ct__dot" viewBox="0 0 14 14" aria-hidden="true" style={`left:${point.at}%`}>
+        ))
+      }
+      {
+        points.map((point) => (
+          /* a circle, because a degree is a date and not a span */
+          <svg
+            class="ct__dot"
+            viewBox="0 0 14 14"
+            aria-hidden="true"
+            style={`left:${point.at.toFixed(3)}%`}
+          >
             <circle cx="7" cy="7" r="5" />
           </svg>
-        </div>
-      </div>
-    ))
-  }
+        ))
+      }
+    </div>
 
-  <div class="ct__row ct__row--axis">
-    <div class="ct__name" />
+    {/* the degree names, below the same rail */}
+    <div class="ct__below">
+      {
+        points.map((point) => (
+          <div
+            class:list={['ct__name', `ct__lane--${point.lane}`, `ct__name--${point.side}`]}
+            style={labelStyle(point.at, point.side, '15rem')}
+          >
+            <p class="ct__label">{point.label}</p>
+            <p class="ct__detail">{point.detail}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    {/* the year scale, under the whole chart */}
     <div class="ct__axis">
       {
         years.map((year) => (
-          <span class={`ct__tick ct__tick--${year}`} style={`left:${pos(year, 1)}%`}>
+          <span class={`ct__tick ct__tick--${year}`} style={`left:${pos(year, 1).toFixed(3)}%`}>
             {year}
           </span>
         ))
       }
     </div>
   </div>
+
+  {/* ---- narrow: the same rail, turned on its side ---- */}
+  <ol class="ct__list">
+    {
+      entries.map((entry) => (
+        <li class="ct__item">
+          <span class:list={['ct__mark', `ct__mark--${entry.kind}`]} aria-hidden="true" />
+          <p class="ct__label">{entry.label}</p>
+          <p class="ct__detail">{entry.detail}</p>
+        </li>
+      ))
+    }
+  </ol>
 </div>
 
 <style>
   .ct {
     margin: var(--space-24) 0 0;
-  }
-
-  /* narrow: the name sits above its own bar, so there is still no legend */
-  .ct__row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-    padding: var(--space-16) 0;
-    border-top: 1px solid var(--color-border);
   }
 
   .ct__label {
@@ -131,116 +207,259 @@ const points = [
   }
 
   .ct__detail {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.4;
     color: var(--color-muted);
     margin: 0;
   }
 
-  /* the scale all the bars and points are drawn on */
-  .ct__track {
-    position: relative;
-    height: 18px;
-    min-width: 0;
+  /* -----------------------------------------------------------------
+     narrow: one vertical rail, in date order. this is the default, so
+     a phone never parses the wide chart's geometry.
+     ----------------------------------------------------------------- */
+
+  .ct__plot {
+    display: none;
   }
 
-  .ct__bar {
+  .ct__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ct__item {
+    position: relative;
+    padding: 0 0 var(--space-24) var(--space-24);
+  }
+
+  /* the rail: one segment per entry, so the line is continuous */
+  .ct__item::before {
+    content: '';
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    /* a span can be short, so never let one disappear */
-    min-width: 3px;
+    left: 4px;
+    top: 7px;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-border);
+  }
+
+  /* the line stops at the last mark instead of trailing into the page */
+  .ct__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .ct__item:last-child::before {
+    display: none;
+  }
+
+  .ct__mark {
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 9px;
+    height: 9px;
   }
 
   /* quietest: an outline, no weight */
-  .ct__bar--quiet {
-    height: 8px;
+  .ct__mark--quiet {
     background: var(--color-border);
     border: 1px solid var(--color-muted);
   }
 
   /* the solid present-day span */
-  .ct__bar--solid {
-    height: 12px;
+  .ct__mark--solid {
     background: var(--color-text);
   }
 
-  /* the strongest treatment: tallest bar and the highlight */
-  .ct__bar--strong {
-    height: 16px;
+  /* the strongest treatment: the highlight */
+  .ct__mark--strong {
     background: var(--color-highlight);
   }
 
-  .ct__dot {
-    position: absolute;
-    top: 50%;
-    width: 14px;
-    height: 14px;
-    transform: translate(-50%, -50%);
-    overflow: visible;
+  /* a degree is a date, so it stays a circle here too */
+  .ct__mark--point {
+    left: -1px;
+    top: 5px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--color-background);
+    border: 2.5px solid var(--color-text);
   }
 
-  .ct__dot circle {
-    fill: var(--color-background);
-    stroke: var(--color-text);
-    stroke-width: 2.5;
-  }
+  /* -----------------------------------------------------------------
+     wide: one horizontal rail
+     ----------------------------------------------------------------- */
 
-  /* the year scale, under the last row */
-  .ct__axis {
-    position: relative;
-    height: 2.1rem;
-    border-top: 1px solid var(--color-border);
-    min-width: 0;
-  }
-
-  .ct__tick {
-    position: absolute;
-    top: 0;
-    font-size: 0.85rem;
-    line-height: 1.4;
-    color: var(--color-muted);
-    /* the label starts at its own tick, so nothing hangs off either edge */
-    padding-top: var(--space-8);
-    white-space: nowrap;
-  }
-
-  /* the tick mark itself */
-  .ct__tick::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 6px;
-    background: var(--color-border);
-  }
-
-  .ct__row--axis {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  /* on a phone the labels would touch, so three of them step aside. every
-     tick mark stays, so the scale is still complete. */
-  @media (max-width: 559px) {
-    .ct__tick--2020,
-    .ct__tick--2022,
-    .ct__tick--2024,
-    .ct__tick--2025 {
-      color: transparent;
-    }
-  }
-
-  @media (min-width: 900px) {
-    .ct__row {
-      grid-template-columns: 20rem 1fr;
-      gap: var(--space-24);
-      align-items: center;
+  @media (min-width: 681px) {
+    .ct__list {
+      display: none;
     }
 
-    .ct__track {
-      height: 22px;
+    .ct__plot {
+      display: block;
+    }
+
+    /* the three label lanes above the rail and the two below. a lane is
+       named by its distance from the rail, which is also the length of
+       the tick that ties it back down. */
+    .ct__above {
+      position: relative;
+      height: 236px;
+    }
+
+    .ct__below {
+      position: relative;
+      height: 176px;
+    }
+
+    .ct__name {
+      position: absolute;
+      width: max-content;
+      max-width: var(--maxw);
+    }
+
+    .ct__above .ct__name {
+      bottom: var(--drop);
+    }
+
+    .ct__below .ct__name {
+      top: var(--drop);
+    }
+
+    /* a label that reads leftwards aligns to the edge it is anchored by,
+       so every wrapped line still points at its own mark */
+    .ct__name--right {
+      text-align: right;
+    }
+
+    .ct__lane--1 {
+      --drop: 20px;
+    }
+
+    .ct__lane--2 {
+      --drop: 92px;
+    }
+
+    .ct__lane--3 {
+      --drop: 164px;
+    }
+
+    /* the connector: a hairline from the anchored edge of the label to the
+       middle of the rail, where the bar or the dot covers its end */
+    .ct__name::after {
+      content: '';
+      position: absolute;
+      width: 1px;
+      height: calc(var(--drop) + 13px);
+      background: var(--color-border);
+    }
+
+    .ct__above .ct__name::after {
+      top: 100%;
+    }
+
+    .ct__below .ct__name::after {
+      bottom: 100%;
+    }
+
+    .ct__name--left::after {
+      left: 0;
+    }
+
+    .ct__name--right::after {
+      right: 0;
+    }
+
+    /* the one rail everything is drawn on */
+    .ct__rail {
+      position: relative;
+      height: 26px;
+      min-width: 0;
+    }
+
+    .ct__rail::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      transform: translateY(-50%);
+      background: var(--color-border);
+    }
+
+    .ct__bar {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      /* a span can be short, so never let one disappear */
+      min-width: 3px;
+    }
+
+    /* quietest: an outline, no weight */
+    .ct__bar--quiet {
+      height: 9px;
+      background: var(--color-border);
+      border: 1px solid var(--color-muted);
+    }
+
+    /* the solid present-day span */
+    .ct__bar--solid {
+      height: 12px;
+      background: var(--color-text);
+    }
+
+    /* the strongest treatment: tallest bar and the highlight */
+    .ct__bar--strong {
+      height: 16px;
+      background: var(--color-highlight);
+    }
+
+    .ct__dot {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      overflow: visible;
+    }
+
+    .ct__dot circle {
+      fill: var(--color-background);
+      stroke: var(--color-text);
+      stroke-width: 2.5;
+    }
+
+    /* the year scale, under the whole chart */
+    .ct__axis {
+      position: relative;
+      height: 2.6rem;
+      border-top: 1px solid var(--color-border);
+      min-width: 0;
+    }
+
+    .ct__tick {
+      position: absolute;
+      top: 0;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--color-muted);
+      /* the label starts at its own tick, so nothing hangs off either edge */
+      padding-top: var(--space-8);
+      white-space: nowrap;
+    }
+
+    /* the tick mark itself */
+    .ct__tick::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 6px;
+      background: var(--color-border);
     }
   }
 </style>

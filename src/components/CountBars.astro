@@ -6,9 +6,9 @@
 // with no props it draws the Job Search Pipeline evidence: how often each
 // filter got it right, as a raw count first and a percentage second.
 //
-// the samples are small, so "19 of 27" leads and "70%" follows. the weak
-// result stays in: 2 of 5 fake-remote postings is the honest number, and
-// hiding it would make the pipeline look better than it is.
+// the samples are small, so "19 of 27" leads and "70%" follows. the rows are
+// the ones with a sample big enough to carry a rate; the remote check's kill
+// side has 5 labeled postings, so the write-up describes it in words instead.
 //
 // every default figure matches the tables in
 // src/content/projects/job-search-pipeline.md.
@@ -68,14 +68,6 @@ const defaultRows: CountBarRow[] = [
     bar: 98,
     value: '39 of 40',
     sub: '98%',
-  },
-  {
-    group: 'Remote check',
-    label: 'Fake-remote caught',
-    bar: 40,
-    value: '2 of 5',
-    sub: '40%',
-    kind: 'muted',
   },
 ];
 

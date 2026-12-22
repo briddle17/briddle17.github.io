@@ -69,7 +69,7 @@ The Maintenance menu is tiered by how destructive each action is, so clearing a 
 | Grading | Node ESM, Claude Sonnet in batches of 8, deterministic ranking | Sub-scores from the model, bucketing and ranking in code |
 | Interface | Static HTML, JS and CSS, no build step | The five tabs above |
 | Automation | Windows scheduled tasks, Chrome MV3 extension | Morning sweeps and form autofill |
-| Tests | About 978 tests across roughly 105 files | Filters, ranking math and adapters |
+| Tests | Over 2,600 automated tests across the discovery, grading and autofill suites | Filters, ranking math, adapters and form fills |
 
 Models are pinned by digest, because an unannounced model update would change the filter behavior I measured.
 

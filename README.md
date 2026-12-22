@@ -88,9 +88,7 @@ This is the same build that GitHub runs.
 
    For `image` and `repo`, **leave the field out entirely** until there is a real path
    or URL. The pages only render them when they are present, so an omitted field never
-   produces an empty image or a dead link. Older write-ups use the string `"TODO"` as a
-   placeholder and `[slug].astro` still treats that as missing, but there is no reason
-   to write it in a new file.
+   produces an empty image or a dead link.
 3. Write the body under the seven headings.
 
 The write-up appears on `/projects/` and gets its own page automatically, with the
@@ -154,15 +152,15 @@ The one copy of the name and contact details, read by `BaseLayout.astro` and
 `github`, `linkedin`, `resumePdf`. Edit them here and every page follows.
 
 `name`, `role`, `location`, `relocation`, `email`, `github` and `phone` are always
-filled. The last two fields are switches — empty on purpose, and flipping one needs no
-other edit:
+filled. The last two fields are switches: both are set now, and clearing either one
+needs no other edit.
 
-- **`linkedin`** — paste the full profile URL (`https://www.linkedin.com/in/...`) and a
-  "LinkedIn" link appears in the side panel and the mobile footer on every page. Leave
-  it `''` and no link is rendered anywhere, so there is never a dead link.
-- **`resumePdf`** — paste the path to a PDF in `public/` (e.g. `"/brennan-riddle.pdf"`)
-  and the Resume page can offer the download. Leave it `''` and the page just shows the
-  written resume.
+- **`linkedin`** — currently the full profile URL, so a "LinkedIn" link appears in the
+  side panel and the mobile footer on every page. Set it to `''` and no link is
+  rendered anywhere, so there is never a dead link.
+- **`resumePdf`** — currently `"/brennan-riddle-resume.pdf"`, a PDF in `public/`, so the
+  Resume page offers the download. Set it to `''` and the page just shows the written
+  resume.
 
 ## How to deploy
 

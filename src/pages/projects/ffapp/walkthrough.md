@@ -90,7 +90,7 @@ Basketball runs on its own projection model inside the same interface. The pages
 
 Because absences matter more in a multi-game week, a player who sits tends to stay out for the next game too, instead of having his status re-rolled from scratch, and the minutes he frees go to the teammates who actually replace him.
 
-The basketball numbers come with two caveats I found in the 2025–26 backtest. Win chances were overconfident at the extremes, so the interface clamps them to 2–98% instead of showing a near-certainty the data doesn't support. Best-ball season totals also ran high, because drafted stars were assumed to play more often than they did.
+The 2025–26 backtest found two problems here. Best-ball totals ran high, because drafted stars were assumed to play more often than they did: the box score leaves out the team games a player sat out, so the model fit on it gave the pool a 0.836 chance to play against 0.737 actual. Fitting on every team game instead closed that to 0.752, and the weekly total bias from +43.9 points to +5.4. Win chances are still overconfident at the extremes, so the interface clamps them to 2–98% instead of showing a near-certainty the data doesn't support.
 
 ## How it's built
 

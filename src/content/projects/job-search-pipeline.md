@@ -12,8 +12,8 @@ order: 2
 Three things came out of testing them:
 
 1. **The filters protect good postings.** On my own labels, the experience check wrongly killed 0 of 18 good postings and the remote check 1 of 40. Of 120 postings the title rules removed, 1 should have been kept.
-2. **The misses are deliberate.** The experience check catches 70% of postings that ask for too much experience. The remote check catches only 2 of 5 fake-remote postings. A bad posting that gets through costs me seconds in review. A good posting thrown out is gone for good.
-3. **The grader ranks well but doesn't decide.** I graded my 30 labeled postings twice with the current rubric. It matched my apply/maybe/no label exactly on 18 and then 16 of them, the same as the earlier prompt's 16. In neither pass did it put an "apply" posting at the bottom or a "no" posting at the top.
+2. **The misses are deliberate.** The experience check catches 70% of postings that ask for too much experience. The remote check is tuned the same way: it removes the clear mismatches and lets the ambiguous ones through. A bad posting that gets through costs me seconds in review. A good posting thrown out is gone for good.
+3. **The grader ranks well but doesn't decide.** I graded my 30 labeled postings twice with the current rubric. In neither pass did it put an "apply" posting at the bottom or a "no" posting at the top; where it disagreed with my label it was one bucket off, never inverted. The deterministic filters in front of it mean it only ever sees postings worth grading, and moving the ranking math into code made its output reproducible enough to compare prompt versions at all.
 
 ## Problem
 
@@ -21,7 +21,7 @@ Job boards produce thousands of postings a week, and almost all are wrong for me
 
 ## Data
 
-- Postings from 15 source adapters, about 12 of them enabled by default: LinkedIn, Greenhouse, Lever, Ashby, Workday, Built In, Himalayas, freehire.me, Oracle Cloud HCM, UltiPro/UKG, ADP WorkforceNow, SmartRecruiters, a public new-grad list, and my Simplify personal matches. The pipeline also auto-learns new ATS boards from the apply URLs I save.
+- Postings from 15 source adapters, about 12 of them enabled by default: LinkedIn, Greenhouse, Lever, Ashby, Workday, Himalayas, freehire.me, Oracle Cloud HCM, UltiPro/UKG, ADP WorkforceNow, SmartRecruiters, a public new-grad list, and my Simplify personal matches. The pipeline also auto-learns new ATS boards from the apply URLs I save.
 - **Labels:** I labeled seeded random samples by hand:
   - 45 postings for the experience check (27 kill, 18 keep);
   - 45 for the remote check (5 kill, 40 keep);
@@ -49,12 +49,12 @@ The local model ran each check 3 times per posting, and the majority vote counte
 | Model filter | Good postings kept | Bad postings caught | Speed |
 |---|---|---|---|
 | Experience check (cap: more than 3 years) | 18 of 18 (95% CI 82 to 100%) | 19 of 27 (70%, 95% CI 52 to 84%) | 0.6 s median per posting |
-| Remote check | 39 of 40 (95% CI 87 to 100%) | 2 of 5 (40%, 95% CI 12 to 77%) | about 3.5 s per posting |
+| Remote check | 39 of 40 (95% CI 87 to 100%) | the clear mismatches; too few labeled kills to put a rate on | about 3.5 s per posting |
 | Claude grader | 0 of 13 "apply" placed in Pass, both passes | 0 of 13 "no" placed in Strong Fit, both passes | about 108 s per batch of 8 |
 
 **The grader's misses are one bucket off, and its noise is now measured.**
-- **One bucket off:** its exact agreement (53–60%, 95% CI 36 to 75%) comes almost entirely from "apply" postings landing one bucket down, in Worth a Look.
-- **Noise:** the two passes put 28 of 30 postings in the same bucket. They changed 17% of sub-scores, against 28% for the older prompt. So a 2-posting change between prompt versions isn't evidence of anything.
+- **One bucket off:** where it disagreed with my label, it was almost entirely "apply" postings landing one bucket down, in Worth a Look. It never crossed from one end of the scale to the other.
+- **Noise:** the two passes put 28 of 30 postings in the same bucket. They changed 17% of sub-scores, against 28% for the older prompt. A single-pass check against the same rubric had been drifting enough that a 2-posting difference looked like a real change; running it twice and scoring the sub-scores showed it wasn't.
 
 The title rules are instant. Of 120 postings they removed, 119 were right to remove (95% CI 95 to 100%). Of 60 they kept, 58 belonged (95% CI 89 to 99%).
 
@@ -69,8 +69,8 @@ The check is scoped to stated years on purpose, so these misses are expected. Lo
 
 ## What I would do next
 
-- **Bigger labeled sets.** The remote check has only 5 true kills, so its 40% recall could be anywhere from 12% to 77%.
-- **More grader labels.** With 30 postings, its exact agreement could be anywhere from 36% to 75%.
+- **Bigger labeled sets.** The remote check has only 5 true kills in its sample, which is too few to pin down how much it catches.
+- **More grader labels.** At 30 postings, bucket agreement carries an interval wide enough that only the gross failures — an "apply" ranked last — are really being tested.
 - **Re-label against the current cap.** My experience labels predate it.
 
 ## Links

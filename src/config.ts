@@ -8,7 +8,7 @@
 // npm run dev always shows the real pages, so you can keep working on them.
 // set this to false when the site is ready to show, then push.
 //
-// now false: the home page and the two published write-ups read the way they
+// now false: the home page and the four published write-ups read the way they
 // should, so the live site is public. set it back to true if you ever need to
 // take the site down while you rework it.
 export const UNDER_CONSTRUCTION = false;

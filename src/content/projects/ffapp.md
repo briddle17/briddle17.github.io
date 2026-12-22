@@ -55,20 +55,20 @@ Four held-out seasons, half-PPR. The gain holds in full PPR (6.4%) and standard 
 - **Correlation, two things that didn't work.** Receiver role tiers do split correlation with the quarterback (0.305 for a top target vs 0.204 for depth), and a Student-t copula is the textbook fix for shared bad weeks. I tested both on 3,120 paired stacked matchups and left both off: neither beat the plain Gaussian copula out of sample.
 - **The advice agrees with itself.** Receipts grades a lineup against the lineup that maximized win chance, which is what Today and the Optimizer recommend, at 20,000 simulations. The League Analyzer now reports how uncertain its schedule-luck number is, so a team isn't called lucky on noise.
 - **Basketball:** absences now persist within a week instead of being redrawn each game, which pulled the weekly games-played variance from 0.42 of the real figure to 0.93. Minutes freed by a sitting player are handed to his actual backups, which removed a −0.31 point bias when two or more rotation teammates sit; a separate usage bump was tested and dropped for counting the same effect twice.
-  - **Every format is backtested too.** Ten weeks of 2025–26 gave 300 matchups, 2,700 category outcomes and 600 best-ball rosters. Per-category win chances score 0.1925 on Brier against 0.2461 for always saying 0.5, and whole-matchup win chances score 0.1988 against 0.2467.
-  - **Best-ball totals ran 43.9 points high** on a realized 592.9, because drafted stars were given a 0.836 chance to play when they actually played 0.737 of the time.
-  - **The NBA win chances are overconfident at the extremes,** so the interface clamps them to 2–98% rather than showing a certainty the backtest does not support.
+  - **Every format is backtested too.** Ten weeks of 2025–26 gave 300 matchups, 2,700 category outcomes and 600 best-ball rosters. Per-category win chances score 0.1858 on Brier against 0.2461 for always saying 0.5, and whole-matchup win chances score 0.1833 against 0.2467.
+  - **The best-ball play-rate bias is fixed.** Totals used to run 43.9 points high on a realized 592.9, because the box score omits the team games a player sat out, so drafted stars were given a 0.836 chance to play when they actually played 0.737 of the time. Fitting the model on every team game instead of only the listed rows brought the pool's predicted play rate to 0.752 against 0.737 actual, and the weekly total bias from +43.9 to +5.4. The category and matchup Brier scores improved with it, from 0.1925 and 0.1988.
+  - **The NBA win chances are still overconfident at the extremes,** so the interface clamps them to 2–98% rather than showing a certainty the backtest does not support.
 
 ## What I would do next
 
 - **Recalibrate the ranges on recent seasons,** to close the QB and kicker overshoot.
 - **A ceiling that separates boom from bust** beyond what the projection already implies.
 - **Validate the live injury refresh over a full season,** since the play-probability model is scored on past seasons and has only run live for a few weeks.
-- **Close the best-ball play-rate bias,** which is what pushes those totals high.
+- **Tighten the remaining NBA overconfidence at the extremes,** which is now variance rather than availability.
 - **A full season of live scoring.**
 
 ## Links
 
 - **App tour:** [a walkthrough with screenshots](/projects/ffapp/walkthrough/).
-- **Code and full evaluation:** I am finalizing the public repository. It will hold the evaluation write-up with every table, the range analysis, and the steps to reproduce the backtest. Until then I'm happy to walk through the code and the results directly.
+- **Code and full evaluation:** the [repository](https://github.com/briddle17/FFApp) is public, and `docs/EVALUATION.md` holds the evaluation write-up with every table, the range analysis, and the steps to reproduce the backtest.
 - **Data:** nflverse (free, public), 2019–2026.
