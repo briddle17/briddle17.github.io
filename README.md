@@ -24,6 +24,8 @@ portfolio-site/
 │   │   ├── CareerTimeline.astro     # the dated career rows on About
 │   │   ├── IntervalChart.astro      # the FFApp dot-and-interval chart
 │   │   ├── CountBars.astro          # the job-search-pipeline bar chart
+│   │   ├── CfpbCharts.astro         # the three charts on the CFPB data brief,
+│   │   │                            # picked with chart="volume|issues|companies"
 │   │   └── ResultsStatement.astro   # the headline results block on Home
 │   ├── layouts/
 │   │   ├── BaseLayout.astro         # the shared page frame: head, stylesheet, side panel, footer
@@ -135,14 +137,15 @@ This file holds two exports.
 
 Controls what the live site shows.
 
-- **`true` (now):** Every page on the live site shows only a short "Portfolio in progress"
+- **`true`:** Every page on the live site shows only a short "Portfolio in progress"
   message, with no side panel. The site also asks search engines not to list it.
-- **`false`:** The live site shows the real pages.
+- **`false` (now):** The live site shows the real pages.
 
 The switch only affects the built site: `npm run build`, `npm run preview`, and GitHub Pages.
 `npm run dev` always shows the real pages, so you can keep working while the live site stays hidden.
 
-When the site is ready, set it to `false` and push.
+The site is live, so this stays `false`. Set it back to `true` and push if you ever need to
+take the site down while you rework it.
 
 ### `SITE`
 

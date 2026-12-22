@@ -1,0 +1,36 @@
+---
+// 404.astro -> the page github pages serves for any address that isn't a page
+// on this site. astro builds it to /404.html, which github pages uses as the
+// not-found page automatically; no extra config is needed.
+//
+// it uses the same frame and band as every other page, so a wrong address
+// still looks like the site and the panel's nav is right there. the links
+// below repeat the two destinations most people want from here.
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitleBand from '../components/TitleBand.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That address isn't a page on this site."
+>
+  <TitleBand
+    title="Page not found"
+    lead="That address isn't a page on this site. It may have moved, or the link may have a typo in it."
+    compact={true}
+    tight={true}
+  />
+
+  <div class="page-body">
+    <div class="prose">
+      <p>
+        Try the <a href={`${base}/`}>home page</a> for the short version of what
+        I do, or the <a href={`${base}/projects/`}>projects</a> for the
+        write-ups.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

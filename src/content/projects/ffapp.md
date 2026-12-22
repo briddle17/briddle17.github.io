@@ -4,6 +4,7 @@ description: "Weekly projections that beat a recent-average baseline by 7% on fo
 tags: ["Forecasting", "Probabilistic evaluation", "Backtesting", "Python"]
 status: "completed"
 image: "/images/ffapp-range-coverage.png"
+repo: "https://github.com/briddle17/FFApp"
 date: "2026-12-21"
 order: 1
 ---

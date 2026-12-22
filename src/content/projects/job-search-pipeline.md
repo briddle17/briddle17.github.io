@@ -3,6 +3,7 @@ title: "Job Search Pipeline"
 description: "Evaluating LLM filters against my own labels: they almost never throw out a good posting, and I measured what they miss."
 tags: ["LLM evaluation", "Classification metrics", "TypeScript", "Ollama"]
 status: "completed"
+repo: "https://github.com/briddle17/job-pipeline"
 date: "2026-12-21"
 order: 2
 ---

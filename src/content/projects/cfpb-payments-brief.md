@@ -3,6 +3,7 @@ title: "CFPB Payments Complaints: 12-Month Data Brief"
 description: "40,977 payments complaints over 12 months to November 2026: volume up 10.6% in the second half, growth in wallet friction rather than fraud, and one filer answering 9.8% of its complaints on time."
 tags: ["SQL", "Payments", "CFPB", "Data Quality", "BI"]
 status: "completed"
+repo: "https://github.com/briddle17/cfpb-complaints-monitor"
 date: "2026-12-21"
 order: 4
 draft: false

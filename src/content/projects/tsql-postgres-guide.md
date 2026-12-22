@@ -3,6 +3,7 @@ title: "T-SQL to Postgres: A Payments & BI Field Guide"
 description: "The dialect differences that change the answer without throwing an error when you move payments and BI analytics from SQL Server to Postgres: window frames, date math, casting, and reconciliation NULLs."
 tags: ["SQL", "PostgreSQL", "T-SQL", "Payments", "Reconciliation"]
 status: "completed"
+repo: "https://github.com/briddle17/sql-prep"
 date: "2026-12-21"
 draft: false
 order: 3
