@@ -1,0 +1,453 @@
+---
+// CfpbCharts.astro
+// the three figures behind src/content/projects/cfpb-payments-brief.md, each
+// drawn in plain html and css with no script on the page.
+//
+//   chart="volume"    12 monthly counts, Dec 2025 - Nov 2026
+//   chart="issues"    the H1 -> H2 issue shift, as a pair of bars per issue
+//   chart="companies" timely response by high-volume filer, via CountBars
+//
+// one component so every CFPB number on the site is declared once, in one
+// file, and every figure matches the 12-month pull recorded in the brief:
+// 40,977 complaints, 482 companies, 97.68% timely, 2.03 days to route,
+// 8.49% closed with monetary relief.
+//
+// "volume" is also the lead figure on /projects/, so each chart sizes itself
+// off its own box rather than the window.
+
+import CountBars from './CountBars.astro';
+
+interface Props {
+  chart: 'volume' | 'issues' | 'companies';
+}
+
+// the row shape CountBars.astro takes, restated here so this file type-checks
+// without importing a type across a .astro boundary
+interface BarRow {
+  label: string;
+  group?: string;
+  bar: number;
+  value: string;
+  sub?: string;
+  kind?: 'highlight' | 'muted';
+}
+
+const { chart } = Astro.props;
+
+/* --- chart 1: monthly volume ----------------------------------- */
+
+const AXIS_MAX = 4500; // complaints, above the 4,170 peak
+
+const months: {
+  month: string;
+  year: string;
+  complaints: number;
+  kind?: 'peak' | 'open';
+}[] = [
+  { month: 'Dec', year: '2025', complaints: 3149 },
+  { month: 'Jan', year: '2026', complaints: 3478 },
+  { month: 'Feb', year: '2026', complaints: 2766 },
+  { month: 'Mar', year: '2026', complaints: 3395 },
+  { month: 'Apr', year: '2026', complaints: 3458 },
+  { month: 'May', year: '2026', complaints: 3215 },
+  { month: 'Jun', year: '2026', complaints: 3044 },
+  { month: 'Jul', year: '2026', complaints: 3519 },
+  { month: 'Aug', year: '2026', complaints: 3292 },
+  { month: 'Sep', year: '2026', complaints: 3506 },
+  // the two-month peak the write-up is about
+  { month: 'Oct', year: '2026', complaints: 3985, kind: 'peak' },
+  // still filling: 96.0% timely and 5.1% monetary relief against 97.7% and
+  // 8.49% overall, which is right-censoring and not a collapse in service
+  { month: 'Nov', year: '2026', complaints: 4170, kind: 'open' },
+];
+
+const height = (complaints: number) => (complaints / AXIS_MAX) * 100;
+
+/* --- chart 2: the issue shift, H1 -> H2 ------------------------- */
+
+const ISSUE_MAX = 6000; // complaints in a half-year, above the 5,985 peak
+
+const issues: {
+  issue: string;
+  h1: number;
+  h2: number;
+  change: string;
+  kind?: 'highlight' | 'flat';
+}[] = [
+  {
+    issue: 'Managing, opening, or closing your mobile wallet account',
+    h1: 1163,
+    h2: 1765,
+    change: '+51.8%',
+    kind: 'highlight',
+  },
+  {
+    issue: 'Money was not available when promised',
+    h1: 1427,
+    h2: 1785,
+    change: '+25.1%',
+    kind: 'highlight',
+  },
+  {
+    issue: 'Unauthorized transactions or other transaction problem',
+    h1: 3520,
+    h2: 4167,
+    change: '+18.4%',
+  },
+  {
+    issue: 'Trouble accessing funds in your mobile or digital wallet',
+    h1: 2057,
+    h2: 2353,
+    change: '+14.4%',
+  },
+  {
+    // still the largest category by a distance, and the only flat one
+    issue: 'Fraud or scam',
+    h1: 5985,
+    h2: 5910,
+    change: '−1.3%',
+    kind: 'flat',
+  },
+];
+
+const issueWidth = (count: number) => (count / ISSUE_MAX) * 100;
+
+const fmt = (value: number) => value.toLocaleString('en-US');
+
+/* --- chart 3: timely response by filer -------------------------- */
+
+// every company with 300 or more complaints that the brief names, weakest
+// timely rate first. the bar is the timely rate; monetary relief rides under
+// the figure, because the two measures do not share a scale.
+const companies: BarRow[] = [
+  {
+    label: 'TClub Inc',
+    group: '450 complaints',
+    bar: 9.8,
+    value: '9.8%',
+    sub: '0.0% monetary relief',
+    kind: 'highlight',
+  },
+  {
+    label: 'Robinhood Markets',
+    group: '700 complaints',
+    bar: 95.7,
+    value: '95.7%',
+    sub: '0.0% monetary relief',
+  },
+  {
+    label: 'TransferWise (Wise)',
+    group: '497 complaints',
+    bar: 96.4,
+    value: '96.4%',
+    sub: '15.3% monetary relief',
+  },
+  {
+    label: 'Coinbase',
+    group: '922 complaints',
+    bar: 98.6,
+    value: '98.6%',
+    sub: '37.9% monetary relief',
+  },
+  {
+    label: 'Block',
+    group: '10,484 complaints',
+    bar: 99.4,
+    value: '99.4%',
+    sub: '0.0% monetary relief',
+  },
+  {
+    label: 'Bank of America',
+    group: '1,518 complaints',
+    bar: 99.5,
+    value: '99.5%',
+    sub: '17.3% monetary relief',
+  },
+  {
+    label: 'PayPal',
+    group: '11,127 complaints',
+    bar: 100,
+    value: '100.0%',
+    sub: '18.0% monetary relief',
+  },
+];
+
+const companiesCaption =
+  'Share of complaints answered on time, by filer, among the companies with ' +
+  '300 or more complaints in the window; monetary relief is the share closed ' +
+  'with money back. All filers together: 97.68% timely, 2.03 days to route, ' +
+  '8.49% with monetary relief, across 40,977 complaints and 482 companies. ' +
+  'TClub Inc routes in 25.63 days against 2.03 overall. Relief rates split ' +
+  'on policy, not volume: PayPal 18.0% and Block 0.0% on comparable books.';
+---
+
+{
+  chart === 'volume' && (
+    <figure class="cv">
+      <div class="cv__chart">
+        {months.map((m, i) => (
+          <div class="cv__col">
+            <p class="cv__count">{fmt(m.complaints)}</p>
+            <div class="cv__track">
+              <span
+                class:list={['cv__bar', m.kind && `cv__bar--${m.kind}`]}
+                style={`height:${height(m.complaints)}%`}
+              />
+            </div>
+            <p class="cv__month">
+              {m.month}
+              {/* the year is printed once, where it changes */}
+              <span class="cv__year">
+                {i === 0 || months[i - 1].year !== m.year ? m.year : ''}
+              </span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <figcaption class="caption">
+        Monthly complaints about money transfer, virtual currency and money
+        service products, Dec 2025 – Nov 2026 (40,977 in total). The second
+        half ran 21,516 against 19,461 in the first, and Nov 2026's 4,170 is
+        32.4% above Dec 2025. The open bar is November: at 96.0% timely and
+        5.1% monetary relief against 97.68% and 8.49% overall, those two rates
+        are still filling in, which is what the monitor's complete_after_days
+        cutoff is for.
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  chart === 'issues' && (
+    <figure class="ci">
+      <div class="ci__chart">
+        {issues.map((row) => (
+          <div class="ci__row">
+            <p class="ci__label">{row.issue}</p>
+
+            <div class="ci__track">
+              {/* the first half sits behind, as the mark to read against */}
+              <span
+                class="ci__bar ci__bar--h1"
+                style={`width:${issueWidth(row.h1)}%`}
+              />
+              <span
+                class:list={['ci__bar', 'ci__bar--h2', row.kind && `ci__bar--${row.kind}`]}
+                style={`width:${issueWidth(row.h2)}%`}
+              />
+            </div>
+
+            <p class="ci__value">
+              {row.change}
+              <span class="ci__counts">
+                {fmt(row.h1)} → {fmt(row.h2)}
+              </span>
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <figcaption class="caption">
+        Complaints by issue, first half (Dec 2025 – May 2026, outline) against
+        second half (Jun – Nov 2026, filled). Fraud or scam is still the
+        largest category at 11,895 complaints, 29.0% of the window, but it is
+        flat; its share fell from 30.8% to 27.5%. The growth sits in wallet and
+        account friction instead.
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  chart === 'companies' && (
+    <CountBars rows={companies} caption={companiesCaption} />
+  )
+}
+
+<style>
+  /* --- chart 1: monthly volume --------------------------------- */
+
+  .cv {
+    margin: 0;
+    container-type: inline-size;
+  }
+
+  /* twelve equal columns. they never squeeze below a readable month label:
+     in a narrow column the chart scrolls inside itself instead, the same way
+     a wide table does. */
+  .cv__chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(34px, 1fr));
+    gap: var(--space-8);
+    align-items: end;
+    overflow-x: auto;
+  }
+
+  .cv__col {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  /* the count only fits once the chart has room for it */
+  .cv__count {
+    display: none;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    text-align: center;
+    margin: 0 0 var(--space-8);
+  }
+
+  .cv__track {
+    position: relative;
+    height: 200px;
+    /* the baseline is the one line that carries weight */
+    border-bottom: 1px solid var(--color-muted);
+  }
+
+  .cv__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-text);
+  }
+
+  /* the October peak */
+  .cv__bar--peak {
+    background: var(--color-highlight);
+  }
+
+  /* November, whose response rates are still filling in */
+  .cv__bar--open {
+    background: var(--color-background);
+    border: 2px solid var(--color-highlight);
+  }
+
+  .cv__month {
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--color-muted);
+    text-align: center;
+    margin: var(--space-8) 0 0;
+  }
+
+  /* empty on every month but the two that start a year, so it holds its line
+     either way and the month labels stay on one baseline */
+  .cv__year {
+    display: block;
+    font-size: 0.85rem;
+    min-height: 1.3em;
+  }
+
+  @container (min-width: 560px) {
+    .cv__count {
+      display: block;
+    }
+
+    .cv__track {
+      height: 240px;
+    }
+  }
+
+  /* --- chart 2: the issue shift -------------------------------- */
+
+  .ci {
+    margin: 0;
+    container-type: inline-size;
+  }
+
+  /* narrow: the issue and its change share the top line, the two bars run
+     full width under them */
+  .ci__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: var(--space-16);
+    row-gap: var(--space-8);
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    padding: var(--space-16) 0;
+  }
+
+  .ci__label {
+    grid-column: 1;
+    grid-row: 1;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .ci__value {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* the two counts the change is made of, under the change itself */
+  .ci__counts {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .ci__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    /* two 12px bars with a hair between them */
+    height: 26px;
+    min-width: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ci__bar {
+    position: absolute;
+    left: 0;
+    height: 12px;
+  }
+
+  /* the first half: an outline, so the filled bar reads as the new number */
+  .ci__bar--h1 {
+    top: 0;
+    background: var(--color-background);
+    border: 1px solid var(--color-muted);
+  }
+
+  .ci__bar--h2 {
+    bottom: 0;
+    background: var(--color-text);
+  }
+
+  /* the two issues driving the growth */
+  .ci__bar--highlight {
+    background: var(--color-highlight);
+  }
+
+  /* fraud or scam: the largest category, and the one that did not move */
+  .ci__bar--flat {
+    background: var(--color-border);
+    border: 1px solid var(--color-muted);
+  }
+
+  @container (min-width: 560px) {
+    .ci__row {
+      grid-template-columns: 18rem 1fr 6.5rem;
+    }
+
+    .ci__track {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .ci__value {
+      grid-column: 3;
+    }
+  }
+</style>

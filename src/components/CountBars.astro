@@ -1,54 +1,99 @@
 ---
 // CountBars.astro
-// the Job Search Pipeline evidence: how often each filter got it right, as a
-// raw count first and a percentage second.
+// one horizontal bar per row: the label on the left, the bar across the
+// middle, the figure on the right. the chart shape is shared, the data is not.
+//
+// with no props it draws the Job Search Pipeline evidence: how often each
+// filter got it right, as a raw count first and a percentage second.
 //
 // the samples are small, so "19 of 27" leads and "70%" follows. the weak
 // result stays in: 2 of 5 fake-remote postings is the honest number, and
 // hiding it would make the pipeline look better than it is.
 //
-// every figure matches the tables in
+// every default figure matches the tables in
 // src/content/projects/job-search-pipeline.md.
+//
+// pass `rows` to draw something else. `bar` is the number the bar length
+// encodes and `scaleMax` is the value that fills the track, so a row can carry
+// a percentage (the default scale) or a raw count without changing the markup.
 
-const rows = [
+export interface CountBarRow {
+  /** the bold line on the left */
+  label: string;
+  /** the quiet line under it: which group the row belongs to */
+  group?: string;
+  /** the number the bar length encodes */
+  bar: number;
+  /** the figure printed at the right */
+  value: string;
+  /** the quiet second figure under that one */
+  sub?: string;
+  /** highlight = the point the page is making; muted = the weakest result */
+  kind?: 'highlight' | 'muted';
+}
+
+interface Props {
+  rows?: CountBarRow[];
+  /** the `bar` value that fills the whole track */
+  scaleMax?: number;
+  caption?: string;
+}
+
+const defaultRows: CountBarRow[] = [
   {
     group: 'Title rules',
     label: 'Bad postings removed',
-    hits: 119,
-    total: 120,
-    pct: 99,
+    bar: 99,
+    value: '119 of 120',
+    sub: '99%',
   },
   {
     group: 'Experience check',
     label: 'Good postings kept',
-    hits: 18,
-    total: 18,
-    pct: 100,
+    bar: 100,
+    value: '18 of 18',
+    sub: '100%',
   },
   {
     group: 'Experience check',
     label: 'Over-qualified caught',
-    hits: 19,
-    total: 27,
-    pct: 70,
+    bar: 70,
+    value: '19 of 27',
+    sub: '70%',
     kind: 'highlight',
   },
   {
     group: 'Remote check',
     label: 'Good postings kept',
-    hits: 39,
-    total: 40,
-    pct: 98,
+    bar: 98,
+    value: '39 of 40',
+    sub: '98%',
   },
   {
     group: 'Remote check',
     label: 'Fake-remote caught',
-    hits: 2,
-    total: 5,
-    pct: 40,
+    bar: 40,
+    value: '2 of 5',
+    sub: '40%',
     kind: 'muted',
   },
 ];
+
+const defaultCaption =
+  'Hand-labeled sets: 120 postings the title rules removed, 45 for the ' +
+  'experience check (27 kill, 18 keep) and 45 for the remote check (5 kill, ' +
+  '40 keep). Percentages carry 95% Wilson intervals, which hold up at these ' +
+  'sample sizes; the write-up lists them.';
+
+const {
+  rows = defaultRows,
+  scaleMax = 100,
+  caption = defaultCaption,
+} = Astro.props;
+
+// a bar never runs past its own track, whatever the data does
+const width = (bar: number) =>
+  Math.max(0, Math.min(100, (bar / scaleMax) * 100));
 ---
 
 <figure class="cb">
@@ -58,31 +103,26 @@ const rows = [
         <div class="cb__row">
           <p class="cb__label">
             {row.label}
-            <span class="cb__group">{row.group}</span>
+            {row.group && <span class="cb__group">{row.group}</span>}
           </p>
 
           <div class="cb__track">
             <span
               class:list={['cb__bar', row.kind && `cb__bar--${row.kind}`]}
-              style={`width:${row.pct}%`}
+              style={`width:${width(row.bar)}%`}
             />
           </div>
 
           <p class="cb__value">
-            {row.hits} of {row.total}
-            <span class="cb__pct">{row.pct}%</span>
+            {row.value}
+            {row.sub && <span class="cb__pct">{row.sub}</span>}
           </p>
         </div>
       ))
     }
   </div>
 
-  <figcaption class="caption">
-    Hand-labeled sets: 120 postings the title rules removed, 45 for the
-    experience check (27 kill, 18 keep) and 45 for the remote check (5 kill, 40
-    keep). Percentages carry 95% Wilson intervals, which hold up at these
-    sample sizes; the write-up lists them.
-  </figcaption>
+  <figcaption class="caption">{caption}</figcaption>
 </figure>
 
 <style>

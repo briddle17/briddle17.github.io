@@ -11,6 +11,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TitleBand from '../../components/TitleBand.astro';
 import IntervalChart from '../../components/IntervalChart.astro';
 import CountBars from '../../components/CountBars.astro';
+import CfpbCharts from '../../components/CfpbCharts.astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../../config';
 
@@ -52,13 +53,25 @@ const claims: Record<
       'The four areas it covers are the ones that fail quietly — ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing.',
     ],
   },
+  'cfpb-payments-brief': {
+    finding:
+      'Found the growth in 40,977 payments complaints is wallet friction, not fraud',
+    body: [
+      'A 12-month slice of CFPB complaints about money transfer, virtual currency and money service products, Dec 2025 to Nov 2026, pulled as a full population rather than a sample: 40,977 complaints from 482 companies, verified against the API count so it had not hit the 100,000-row export cap.',
+      'Second-half volume rose 10.6% over the first half, but fraud or scam — still the largest category at 29.0% — was flat. The growth is in wallet account management (+51.8%) and funds availability (+25.1%). On response quality, 97.68% of complaints were answered on time, which makes TClub Inc stand out at 9.8% on 450 complaints and 25.63 days to route against 2.03 overall.',
+    ],
+  },
 };
 
 // only a finished project with a chart gets the two-column claim-and-proof
 // layout. without one, the second column would sit empty and squeeze the prose
 // into half the width for no reason, so those sections run full width with the
 // text held to the normal reading column.
-const withChart = new Set(['ffapp', 'job-search-pipeline']);
+const withChart = new Set([
+  'ffapp',
+  'job-search-pipeline',
+  'cfpb-payments-brief',
+]);
 ---
 
 <BaseLayout
@@ -103,6 +116,9 @@ const withChart = new Set(['ffapp', 'job-search-pipeline']);
               <div class="project-proof">
                 {project.id === 'ffapp' && <IntervalChart />}
                 {project.id === 'job-search-pipeline' && <CountBars />}
+                {project.id === 'cfpb-payments-brief' && (
+                  <CfpbCharts chart="volume" />
+                )}
               </div>
             )}
           </section>
@@ -121,7 +137,9 @@ const withChart = new Set(['ffapp', 'job-search-pipeline']);
         <p class="detail-row__detail">
           Consumer financial complaint trends and institution response patterns,
           loaded into Postgres and modeled in dbt with tests on every source and
-          staging layer, then surfaced in Tableau.
+          staging layer, then surfaced in Tableau. The 12-month payments brief
+          above is the published first slice of this data; the scheduled
+          dbt-and-Tableau monitor around it is still being built.
         </p>
       </div>
       <div class="detail-row">

@@ -12,6 +12,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import TitleBand from '../../components/TitleBand.astro';
 import IntervalChart from '../../components/IntervalChart.astro';
 import CountBars from '../../components/CountBars.astro';
+import CfpbCharts from '../../components/CfpbCharts.astro';
 import { getCollection, render } from 'astro:content';
 
 // runs once at build time and tells astro which pages to make
@@ -42,9 +43,13 @@ const image =
 const repo =
   project.data.repo && project.data.repo !== 'TODO' ? project.data.repo : null;
 
-// the one chart that backs this write-up, if it has one
+// the chart or charts that back this write-up, if it has any. the data brief
+// is the one write-up that leads with a set rather than a single figure: its
+// three charts are the deliverable, so they all sit above the prose.
 const hasChart =
-  project.id === 'ffapp' || project.id === 'job-search-pipeline';
+  project.id === 'ffapp' ||
+  project.id === 'job-search-pipeline' ||
+  project.id === 'cfpb-payments-brief';
 
 // what the front-matter image actually shows. a write-up with an image but no
 // entry here still renders it, with the title as the alt text, so adding an
@@ -81,6 +86,13 @@ const figure = image ? figures[project.id] : undefined;
         <div class="writeup-chart">
           {project.id === 'ffapp' && <IntervalChart />}
           {project.id === 'job-search-pipeline' && <CountBars />}
+          {project.id === 'cfpb-payments-brief' && (
+            <div class="writeup-chart-stack">
+              <CfpbCharts chart="volume" />
+              <CfpbCharts chart="issues" />
+              <CfpbCharts chart="companies" />
+            </div>
+          )}
         </div>
       )
     }
@@ -111,6 +123,13 @@ const figure = image ? figures[project.id] : undefined;
     color: var(--color-muted);
     max-width: var(--text-width);
     margin: var(--space-16) 0 0;
+  }
+
+  /* a write-up whose evidence is a set of figures: each one needs the same
+     air between it and the next as the prose gets below them */
+  .writeup-chart-stack {
+    display: grid;
+    gap: var(--space-64);
   }
 
   /* the chart above needs its own air before the reading column starts */
