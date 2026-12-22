@@ -32,7 +32,7 @@ const claims: Record<
   ffapp: {
     finding: 'Cut fantasy football projection error 7.0% across four held-out seasons',
     body: [
-      'A projection engine in Python, FastAPI, and React, built on nflverse data from 2019–2026. Settings were tuned on 2019–2022 and the model was judged once on 2023–2026, so the held-out result could not be quietly tuned to.',
+      'A projection engine in Python, FastAPI, and React, built on nflverse data from 2019–2026. Settings were tuned on 2019–2022 and the model was judged once on 2023–2026, so the held-out result could not be tuned against.',
       'The gain holds at every position and in every common scoring format, and four live weeks of 2026 scored in line with the backtest. A separate model gives Questionable players a tested probability of playing, cutting Brier score to 0.196 from 0.329.',
     ],
     walkthrough: `${base}/projects/ffapp/walkthrough/`,
@@ -47,7 +47,7 @@ const claims: Record<
   },
   'tsql-postgres-guide': {
     finding:
-      'Documented the T-SQL to Postgres differences that silently change your results',
+      'Documented the T-SQL to Postgres differences that change your results without an error',
     body: [
       'A field guide for payments and BI analytics, written while moving my own queries off SQL Server habits: window frames, date arithmetic, safe casting, and reconciliation NULLs. Each entry pairs the T-SQL form with the Postgres one and names the wrong answer it produces.',
       'The four areas it covers all go wrong without throwing an error: ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing.',

@@ -28,7 +28,7 @@ Fantasy platforms show projections, and sometimes a floor and ceiling, but rarel
 ## Why I made these decisions
 
 - **The baseline is the number people eyeball:** a player's recency-weighted average. A model has to beat it to be worth using. I tuned how much recency, too: a 16-week memory beats the usual 4-week one on the tuning years (6.91 vs 7.19 RMSE), and the model still beats that fairer baseline (6.65).
-- **Tune once, judge once,** so the held-out result can't be quietly tuned to.
+- **Tune once, judge once,** so the held-out result can't be tuned against.
 - **Check coverage and sharpness together.** A range that ignores the player entirely still covers 80% of results. So I also checked how narrow the ranges are, and whether they separate players.
 
 ## Results
@@ -43,7 +43,7 @@ Fantasy platforms show projections, and sometimes a floor and ceiling, but rarel
 
 Four held-out seasons, half-PPR. The gain holds in full PPR (6.4%) and standard (7.7%).
 
-- **Live:** four weeks of 2026 (weeks 9–12) scored in line with the backtest (RMSE 6.74 vs 6.66). The main real-world cost was players ruled out after the last projection, which is what the injury models below are for.
+- **Live:** four weeks of 2026 (weeks 9–12) scored in line with the backtest (RMSE 6.74 vs 6.66). The main cost in practice was players ruled out after the last projection, which is what the injury models below are for.
 - **Questionable players now get a probability, not a coin flip.** A model fit on 2016–2023 and scored on 340 Questionable games in 2024–2026 cuts the held-out Brier score to 0.196, against 0.329 for the usual assumption that a Questionable player plays. It reads the practice report: a player who took a Full practice plays about 90% of the time, Limited 70%, and a player who did not practice 53%. Doubtful means roughly 0.3%. That probability is priced into the projection, the range and the simulations, and it refreshes every 4 minutes starting 90 minutes before kickoff.
 - **Return timetables for players already out.** A Kaplan–Meier model over 861 injuries from 2016–2025, fit on 2016–2023 and scored on 2024–2025, reaches a held-out Brier score of 0.155 against 0.227 for the fixed rule it replaced.
 - **Ranges:** the 80% ranges contain 79.7% of results.

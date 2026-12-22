@@ -24,7 +24,7 @@ Beside the checklist sit three numbers: the daily application target, a 7-day co
 
 Review is where I see a posting for the first time. Instead of the posting itself, each card leads with the four-line summary gemma4:e4b wrote: WHAT the job is, WHY it exists, WHO they want, and the REQUIREMENTS. Four lines is enough to reject most postings without ever reading the original.
 
-Chips carry the rest: Tier, Remote, pay against my city floor, and which ATS it came from. Green chips say why something survived; amber flag chips say what is off about it. A posting that cleared every filter but pays under the floor shows both at once, which is the point. I would rather see the tension than have the app quietly resolve it for me.
+Chips carry the rest: Tier, Remote, pay against my city floor, and which ATS it came from. Green chips say why something survived; amber flag chips say what is off about it. A posting that cleared every filter but pays under the floor shows both at once, which is the point. I would rather see the tension than have the app hide the conflict and resolve it for me.
 
 Triage is keyboard-only: **G** grade, **A** apply, **D** discard, **U** unsure, **J**/**K** to move. A pass of 40 postings takes a few minutes.
 
@@ -36,7 +36,7 @@ The review-assist chip shows the logistic-regression score, and it shows its own
 
 To apply is the ranked queue, and every row carries what I need to decide whether to start it now: pay, Tier and Remote, the ATS badge, a rough "~N min" estimate from how long that ATS usually takes, and the apply-kit status.
 
-The apply kit is checked by deterministic code with no model in the loop: it verifies each claim in the kit against what my CV actually says, so a generated bullet cannot quietly invent a year of experience I don't have.
+The apply kit is checked by deterministic code with no model in the loop: it verifies each claim in the kit against what my CV actually says, so a generated bullet cannot invent a year of experience I don't have.
 
 Two sorts matter. **Best fit** orders by the grade. **Quick wins** orders by the time estimate, which is the sort I use when I have 20 minutes and the alternative is applying to nothing. A keyboard apply session walks the queue, and a Chrome MV3 extension autofills the forms, but I still read and submit each one myself.
 
@@ -71,7 +71,7 @@ The Maintenance menu is tiered by how destructive each action is, so clearing a 
 | Automation | Windows scheduled tasks, Chrome MV3 extension | Morning sweeps and form autofill |
 | Tests | About 978 tests across roughly 105 files | Filters, ranking math and adapters |
 
-Models are pinned by digest, because a silent model update would change the filter behavior I measured.
+Models are pinned by digest, because an unannounced model update would change the filter behavior I measured.
 
 ## What it doesn't do yet
 

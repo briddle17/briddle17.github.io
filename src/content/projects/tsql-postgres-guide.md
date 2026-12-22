@@ -1,6 +1,6 @@
 ---
 title: "T-SQL to Postgres: A Payments & BI Field Guide"
-description: "The dialect differences that silently change the answer when you move payments and BI analytics from SQL Server to Postgres: window frames, date math, casting, and reconciliation NULLs."
+description: "The dialect differences that change the answer without throwing an error when you move payments and BI analytics from SQL Server to Postgres: window frames, date math, casting, and reconciliation NULLs."
 tags: ["SQL", "PostgreSQL", "T-SQL", "Payments", "Reconciliation"]
 status: "completed"
 date: "2026-12-21"
@@ -8,7 +8,7 @@ draft: false
 order: 3
 ---
 
-**Most of the T-SQL-to-Postgres differences worth knowing don't throw an error. They return a plausible number that is wrong.** This is the short list I built while moving my own payments and BI queries off SQL Server habits, covering the four areas where the two dialects quietly disagree about what a query returns.
+**Most of the T-SQL-to-Postgres differences worth knowing don't throw an error. They return a plausible number that is wrong.** This is the short list I built while moving my own payments and BI queries off SQL Server habits, covering the four areas where the two dialects disagree about what a query returns.
 
 ## 1. Window frames: `ROWS` counts rows, `RANGE` counts time
 
@@ -23,11 +23,11 @@ sum(disputes) OVER (ORDER BY activity_date
                     RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW)
 ```
 
-With a complete daily spine both produce the same numbers. The moment one day has no activity, `ROWS` reaches back 8, 9, 10 calendar days to find its six rows, and your "7-day rate" quietly spans a week and a half. For a vendor paid once a week, a 5-row velocity window spans a month and fires constantly.
+With a complete daily spine both produce the same numbers. The moment one day has no activity, `ROWS` reaches back 8, 9, 10 calendar days to find its six rows, and your "7-day rate" spans a week and a half. For a vendor paid once a week, a 5-row velocity window spans a month and fires constantly.
 
 Two constraints come with `RANGE` and an interval offset. The `ORDER BY` must be a single date or timestamp column, so you cannot add `payment_id` as a tiebreaker. And the frame includes the current row, so "7 days" is written as `'6 days' PRECEDING`.
 
-`LAG` has the same gap problem with none of the warning signs. If June has no settled payments, July's prior month is May and the growth percentage is silently wrong. Postgres gives you the fix that SQL Server needs a numbers table or recursive CTE for:
+`LAG` has the same gap problem with none of the warning signs. If June has no settled payments, July's prior month is May and the growth percentage is wrong with nothing to tell you. Postgres gives you the fix that SQL Server needs a numbers table or recursive CTE for:
 
 ```sql
 SELECT generate_series(DATE '2026-01-01', DATE '2026-12-01', INTERVAL '1 month')::date
