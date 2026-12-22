@@ -13,6 +13,11 @@ import { SITE } from '../config';
 // middots throughout, so the headline reads as one list rather than two
 const headline =
   'BI & Analytics Engineer · SQL Server · Power BI · Tableau · Payments & AR/AP Analytics';
+
+// SITE.resumePdf is a path inside public/ ("/brennan-riddle-resume.pdf"), so it
+// needs the site's base in front of it, the same as every other link here.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const resumePdfHref = SITE.resumePdf ? `${base}${SITE.resumePdf}` : undefined;
 ---
 
 <BaseLayout title="Resume" description={headline}>
@@ -21,8 +26,8 @@ const headline =
     lead={headline}
     compact={true}
     tight={true}
-    ctaHref={SITE.resumePdf || undefined}
-    ctaLabel={SITE.resumePdf ? 'Download PDF' : undefined}
+    ctaHref={resumePdfHref}
+    ctaLabel={resumePdfHref ? 'Download PDF' : undefined}
   >
     <p class="resume-contact">
       {SITE.location} · {SITE.relocation} · {SITE.phone} ·{' '}

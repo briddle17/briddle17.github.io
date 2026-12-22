@@ -83,6 +83,10 @@
   --space-40: 40px;
   --space-64: 64px;
 
+  /* the one monospace face, for the fenced sql blocks and inline code */
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', Menlo, Consolas,
+    monospace;
+
   /* layout */
   --panel-width: 250px;
   --reading-area: 1160px; /* includes the side margins */
@@ -654,6 +658,45 @@ a:hover {
 .table-wrap th.num,
 .table-wrap td.num {
   text-align: right;
+}
+
+/* --- code ------------------------------------------------------
+   the fenced sql blocks in the write-ups. shiki (astro's highlighter)
+   writes the colors inline on the <pre> and on every token span, so
+   nothing here sets a color: these rules only give the block its
+   shape, its spacing and a readable monospace face.
+   --------------------------------------------------------------- */
+
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.9rem; /* monospace reads large next to the body face */
+  line-height: 1.55;
+  padding: var(--space-16);
+  /* the one softened corner on the site: a code block is a slab, not a button */
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  margin: var(--space-24) 0;
+  /* a long line scrolls inside the block instead of widening the page */
+  overflow-x: auto;
+}
+
+/* the <code> shiki nests inside the <pre> is just the token wrapper: it
+   inherits the face above and takes none of the inline-code treatment */
+.prose pre code {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+/* inline `code` in a sentence: a quiet tint, no box that breaks the line */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-row);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
 }
 
 /* the "in progress" page (see src/config.ts) */

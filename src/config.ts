@@ -8,11 +8,10 @@
 // npm run dev always shows the real pages, so you can keep working on them.
 // set this to false when the site is ready to show, then push.
 //
-// STILL true on purpose: preview the real pages first with "npm run dev"
-// (http://localhost:4321), which ignores this switch. Once the home page and
-// the two published write-ups read the way you want, flip this to false and
-// push to make the live site public.
-export const UNDER_CONSTRUCTION = true;
+// now false: the home page and the two published write-ups read the way they
+// should, so the live site is public. set it back to true if you ever need to
+// take the site down while you rework it.
+export const UNDER_CONSTRUCTION = false;
 
 // the details that appear in the side panel, the footer and the page titles.
 // edit them here once and every page follows.
@@ -21,8 +20,8 @@ export const UNDER_CONSTRUCTION = true;
 // switch: github in the side panel, the mobile footer and the resume contact
 // line; phone on the resume only.
 //
-// linkedin and resumePdf are empty on purpose. they are the two switches you
-// can flip without touching any other file:
+// linkedin and resumePdf are the two switches you can flip without touching
+// any other file. both are filled now; set either back to "" to hide it:
 //
 //   linkedin:  paste the full profile url (https://www.linkedin.com/in/...)
 //              and a "LinkedIn" link appears in the side panel and in the
@@ -40,6 +39,6 @@ export const SITE = {
   email: 'brennannriddle@gmail.com',
   phone: '(615) 962-2215',
   github: 'https://github.com/briddle17',
-  linkedin: '',
-  resumePdf: '',
+  linkedin: 'https://www.linkedin.com/in/brennannriddle',
+  resumePdf: '/brennan-riddle-resume.pdf',
 };
