@@ -86,12 +86,26 @@ const withChart = new Set([
 
   <div class="page-body">
     {
-      projects.map((project) => {
+      projects.map((project, i) => {
         const claim = claims[project.id];
         const hasChart = withChart.has(project.id);
+        // 01, 02, 03 ... the count a reader can keep their place in
+        const index = String(i + 1).padStart(2, '0');
+        // the category the project belongs to, or its status while it has none
+        const eyebrowMeta =
+          project.data.status === 'completed'
+            ? (project.data.tags[0] ?? 'Completed')
+            : 'In progress';
         return (
           <section class:list={['project-section', { 'claim-proof': hasChart }]}>
             <div class={hasChart ? undefined : 'text-col'}>
+              {/* the heading states the finding, so the project's own name and
+                  number sit above it as the anchor you scroll to */}
+              <div class="project-eyebrow">
+                <span class="project-eyebrow__index">{index}</span>
+                <span class="project-eyebrow__title">{project.data.title}</span>
+                <span class="project-eyebrow__meta">{eyebrowMeta}</span>
+              </div>
               <h2 class="project-finding">
                 {claim ? claim.finding : project.data.title}
               </h2>
@@ -126,46 +140,51 @@ const withChart = new Set([
       })
     }
 
-    <h2>In progress</h2>
-    <p class="text-col">
-      Three projects I am still building. Their write-ups will follow the same
-      rule as the ones above: a baseline, an interval, and an honest account of
-      what did not work.
-    </p>
-    <div class="detail-list">
-      <div class="detail-row">
-        <p class="detail-row__label">CFPB Complaints Monitor</p>
-        <p class="detail-row__detail">
-          Consumer financial complaint trends and institution response patterns,
-          loaded into Postgres and modeled in dbt with tests on every source and
-          staging layer, then surfaced in Tableau. The 12-month payments brief
-          above is the published first slice of this data; the scheduled
-          dbt-and-Tableau monitor around it is still being built.
-        </p>
+    {/* the same divider the finished projects carry, so the list of what is
+        still being built reads as its own block */}
+    <section class="project-section">
+      <h2>In progress</h2>
+      <p class="text-col">
+        Three projects I am still building. Their write-ups will follow the same
+        rule as the ones above: a baseline, an interval, and an honest account
+        of what did not work.
+      </p>
+      <div class="detail-list">
+        <div class="detail-row">
+          <p class="detail-row__label">CFPB Complaints Monitor</p>
+          <p class="detail-row__detail">
+            Consumer financial complaint trends and institution response
+            patterns, loaded into Postgres and modeled in dbt with tests on
+            every source and staging layer, then surfaced in Tableau. The
+            12-month payments brief above is the published first slice of this
+            data; the scheduled dbt-and-Tableau monitor around it is still
+            being built.
+          </p>
+        </div>
+        <div class="detail-row">
+          <p class="detail-row__label">NYC AP Warehouse</p>
+          <p class="detail-row__detail">
+            Municipal accounts-payable disbursements modeled into a dimensional
+            warehouse in Postgres and dbt: conformed dimensions, a documented
+            fact grain, and schema tests in CI, reported through Power BI.
+          </p>
+        </div>
+        <div class="detail-row">
+          <p class="detail-row__label">Card Fraud Strategy</p>
+          <p class="detail-row__detail">
+            End-to-end transaction fraud modeling in Python: feature
+            engineering, threshold selection against a cost matrix instead of a
+            single score, and drift monitoring on the deployed model.
+          </p>
+        </div>
       </div>
-      <div class="detail-row">
-        <p class="detail-row__label">NYC AP Warehouse</p>
-        <p class="detail-row__detail">
-          Municipal accounts-payable disbursements modeled into a dimensional
-          warehouse in Postgres and dbt: conformed dimensions, a documented
-          fact grain, and schema tests in CI, reported through Power BI.
-        </p>
-      </div>
-      <div class="detail-row">
-        <p class="detail-row__label">Card Fraud Strategy</p>
-        <p class="detail-row__detail">
-          End-to-end transaction fraud modeling in Python: feature engineering,
-          threshold selection against a cost matrix instead of a single score,
-          and drift monitoring on the deployed model.
-        </p>
-      </div>
-    </div>
-    <p class="project-link">
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer">
-        GitHub
-      </a>{' '}
-      has the active repos.
-    </p>
+      <p class="project-link">
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>{' '}
+        has the active repos.
+      </p>
+    </section>
   </div>
 </BaseLayout>
 
@@ -179,10 +198,63 @@ const withChart = new Set([
     margin-top: 0;
   }
 
+  /* every project after the first opens with a rule. without it the sections
+     ran into each other, which is worst on a phone, where the chart from one
+     project sits directly above the next project's heading. */
+  .project-section:not(:first-child) {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-48);
+    margin-top: var(--space-48);
+  }
+
+  /* stacked, the rule is doing all the work of separating two projects, so it
+     gets the weight to do it */
+  @media (max-width: 899px) {
+    .project-section:not(:first-child) {
+      border-top-width: 2px;
+      border-top-color: var(--color-text);
+    }
+  }
+
   /* h2 carries 64px above it from global.css, which the section already
      supplies here */
   .project-finding {
     margin-top: 0;
+  }
+
+  .project-section > :first-child {
+    margin-top: 0;
+  }
+
+  /* the project's number, name and category, above the finding. the one place
+     on the page that is set in uppercase: it is a label, not a sentence. */
+  .project-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-16);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-16);
+  }
+
+  /* two digits, so 01 and 04 take the same width down the page */
+  .project-eyebrow__index {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-highlight);
+  }
+
+  .project-eyebrow__title {
+    color: var(--color-text);
+  }
+
+  /* the category sits at the quiet end of the row */
+  .project-eyebrow__meta {
+    font-weight: 400;
   }
 
   .project-cta {

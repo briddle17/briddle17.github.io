@@ -1,0 +1,84 @@
+---
+title: "Job Search Pipeline"
+description: "Evaluating LLM filters against my own labels: they almost never throw out a good posting, and I measured what they miss."
+tags: ["LLM evaluation", "Classification metrics", "TypeScript", "Ollama"]
+status: "completed"
+date: "2026-12-21"
+order: 2
+executiveSummary:
+  bottomLine: "Cheap rules and a free local model can cut thousands of job postings a week down to a readable list without throwing away the ones worth applying to. Measured against my own labels, each filter wrongly removed between 0 and 3% of the good postings, and I know exactly what that costs in bad postings let through."
+  findings:
+    - "**Good postings survive the filters: 97 to 100% retention.** The experience check kept 18 of 18 good postings (95% CI 82 to 100%) and the remote check 39 of 40 (95% CI 87 to 100%); of 120 postings the title rules removed, 119 were right to remove (95% CI 95 to 100%)."
+    - "**The misses are deliberate, and priced.** The experience check catches 70% of over-seniority postings (19 of 27, 95% CI 52 to 84%) rather than reaching for more, because a bad posting that gets through costs seconds of review while a good one thrown out is gone for good."
+    - "**Tuning bought recall and speed at no cost in false kills.** Lowering the experience cap from 5 to 4 to 3 years lifted kill recall from 26% to 48% to 70% with zero false kills at each step, and swapping the summary model and prompt cut per-posting summarization from 17.7s to about 1.6s while raising hand-scored accuracy from 66 to 77 out of 80."
+    - "**The grader ranks reliably but never decides.** Two passes over 30 labeled postings put 28 of 30 in the same bucket and changed 17% of sub-scores against 28% for the older prompt; it never placed an apply posting at the bottom or a no posting at the top."
+  scope: "Hand-labeled seeded random samples: 45 postings for the experience check, 45 for the remote check, 30 for the grader, plus 180 reviewed title-rule decisions and 10 hand-scored summaries. All intervals are 95% Wilson intervals."
+---
+
+import CountBars from '../../components/CountBars.astro';
+
+## Staged filtering keeps 97 to 100% of the good postings while removing most of the noise
+
+The two error types here are not symmetric, and the whole design follows from that. A bad posting that survives the filters costs me a few seconds in the review app. A good posting killed by a filter is invisible — I never learn it existed, and it is gone for good. So recall on the keep class is the metric that governs every threshold, and precision is whatever is left over once recall is safe.
+
+That makes small labeled samples a real constraint: "18 of 18" sounds like certainty and is not. Every rate below carries a 95% Wilson interval, which is the interval that behaves sensibly when a sample is small or a proportion sits against 0 or 1. The chart shows the raw count first and the percentage second for the same reason. Read the keep rows as the safety check and the kill rows as the cost.
+
+<div class="report-figure">
+  <CountBars />
+</div>
+
+| Model filter | Good postings kept | Bad postings caught | Speed |
+|---|---|---|---|
+| Experience check (cap: more than 3 years) | 18 of 18 (95% CI 82 to 100%) | 19 of 27 (70%, 95% CI 52 to 84%) | 0.6 s median per posting |
+| Remote check | 39 of 40 (95% CI 87 to 100%) | the clear mismatches; too few labeled kills to put a rate on | about 3.5 s per posting |
+| Claude grader | 0 of 13 "apply" placed in Pass, both passes | 0 of 13 "no" placed in Strong Fit, both passes | about 108 s per batch of 8 |
+
+The deterministic rules in front of the models do the bulk of the volume work and cost nothing: in one sweep the title stage removed 1,212 of the 1,254 postings that reached it. Reviewing its decisions by hand, 119 of 120 removals were right (95% CI 95 to 100%) and 58 of 60 keeps belonged (95% CI 89 to 99%).
+
+Where the experience check misses, it misses for reasons that follow from its scope — it reads stated years, on purpose:
+
+- **Ranges.** For "4-7 years", it reads the lower bound.
+- **Two numbers.** It reads the required figure, not a higher preferred one.
+- **No number stated.** A senior title is too senior even when the posting gives no number.
+
+## Tuning the cap, the prompt and the grader bought recall, speed and reproducibility
+
+Every improvement here had to clear the same bar: it may not cost keep recall. Three did.
+
+**The experience cap.** Lowering it from 5 to 4 to 3 years lifted kill recall from 26% to 48% to 70%, with zero false kills at each step. That is the rare change that is free in the direction that matters.
+
+**The summary model and prompt.** Swapping both cut the per-posting summary from 17.7 s to about 1.6 s, and on a 10-posting benchmark hand-scored accuracy rose from 66 to 77 out of 80 — faster and better, on an 8 GB laptop GPU.
+
+**The grader's noise, which I had been mistaking for signal.** I graded the 30 labeled postings twice with the current rubric. The two passes agreed on 28 of 30 buckets and changed 17% of sub-scores, against 28% for the older prompt. Where it disagreed with my own label, it was almost entirely apply postings landing one bucket down in Worth a Look; it never crossed from one end of the scale to the other. Before this, a single-pass check against the same rubric drifted enough that a 2-posting difference looked like a real change. Running it twice and scoring the sub-scores showed it was not, which is what made prompt versions comparable at all.
+
+One change went the other way and was reverted. A "no remote wording means not remote" rule looked clean on an early sample — 0 false kills on 36 postings. On the labeled set it wrongly killed 18 of 40 good postings. Removing it cut false kills to 1, at the cost of kill recall, which I accepted.
+
+## Problem and evaluation data
+
+Job boards produce thousands of postings a week, and almost all are wrong for me. Reading them by hand is slow. Sending all of them to a frontier model is slow too, and wasteful. The question: can cheap rules and a free local model cut the list down without throwing out the jobs I would want?
+
+- **Sources:** 15 source adapters, about 12 enabled by default — LinkedIn, Greenhouse, Lever, Ashby, Workday, Himalayas, freehire.me, Oracle Cloud HCM, UltiPro/UKG, ADP WorkforceNow, SmartRecruiters, a public new-grad list, and my Simplify personal matches. The pipeline also auto-learns new ATS boards from the apply URLs I save.
+- **Labels,** hand-assigned on seeded random samples: 45 postings for the experience check (27 kill, 18 keep); 45 for the remote check (5 kill, 40 keep); 30 for the grader (13 apply, 4 maybe, 13 no).
+- I also reviewed 60 postings the title rules kept and 120 they removed, and hand-scored 10 local-model summaries against the posting text.
+- Each local-model check ran 3 times per posting and the majority vote counted. All intervals are 95% Wilson intervals.
+- The code stays private: it holds my CV and scraped postings. This page reports metrics only.
+
+## Architecture and key decisions
+
+1. **Rules first:** deduplication, posting age, and title keyword lists. Instant, deterministic, and responsible for most of the volume reduction.
+2. **Local models second,** on the survivors: four narrow calls across two models run through Ollama with thinking off. qwen2.5:14b answers the remote mismatch question, reads the stated years of experience (required and preferred), and pulls pay out of unstructured text. gemma4:e4b writes the four-line WHAT/WHY/WHO/REQUIREMENTS summary.
+3. **Review:** I triage the survivors in a 5-tab local review app. A free logistic-regression review-assist score sits beside each posting (time-honest AUC 0.62 to 0.71), flagging likely discards at p ≤ 0.10 and offering bulk discard only at p ≤ 0.05, where held-out precision was 100% on a small sample of 7 to 15 postings.
+4. **Grading:** Claude Sonnet scores the postings I keep against my CV, in batches of 8 at medium effort. Batching cut token cost about 60% and ran about 40% faster than single calls. Low effort was tested and rejected: it dropped a healthcare exclusion and the staffing-agency flags, and moved 3 of 6 buckets. The model returns five 0-5 sub-scores, including employer_credibility, where a score of 2 or below caps the fit.
+
+Two decisions carry most of the weight. **Recall on the keep class is the metric that matters,** so every change had to hold it near 100% before anything else was considered. And **numbers that move ranking stay in code:** deterministic logic does the averaging, bucketing and every ranking adjustment — pay against a city floor, freshness and stale caps, staffing, a geography cap, an experience penalty, reach titles, and a promotion gate. Model scores vary between runs; pay floors and bucket cutoffs do not. Because all of that lives in code, reranking runs with zero LLM calls.
+
+## Limitations and next steps
+
+- **Bigger labeled sets.** The remote check has only 5 true kills in its sample, which is too few to pin down how much it catches.
+- **More grader labels.** At 30 postings, bucket agreement carries an interval wide enough that only the gross failures — an apply posting ranked last — are really being tested.
+- **Re-label against the current cap.** My experience labels predate it.
+
+## Links
+
+- **App tour:** [a walkthrough with screenshots](/projects/job-search-pipeline/walkthrough/).
+- Code: private, because it holds personal data and scraped postings. I can walk through it in an interview.

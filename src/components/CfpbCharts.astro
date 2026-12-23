@@ -63,6 +63,11 @@ const months: {
 
 const height = (complaints: number) => (complaints / AXIS_MAX) * 100;
 
+// the year label is the widest thing under a column, and twelve columns have
+// to fit the half-width box on /projects/ without a scrollbar, so it prints
+// short: 2025 -> ’25. the caption spells the window out in full.
+const shortYear = (year: string) => `’${year.slice(2)}`;
+
 /* --- chart 2: the issue shift, H1 -> H2 ------------------------- */
 
 const ISSUE_MAX = 6000; // complaints in a half-year, above the 5,985 peak
@@ -198,7 +203,9 @@ const companiesCaption =
               {m.month}
               {/* the year is printed once, where it changes */}
               <span class="cv__year">
-                {i === 0 || months[i - 1].year !== m.year ? m.year : ''}
+                {i === 0 || months[i - 1].year !== m.year
+                  ? shortYear(m.year)
+                  : ''}
               </span>
             </p>
           </div>
@@ -273,15 +280,15 @@ const companiesCaption =
     container-type: inline-size;
   }
 
-  /* twelve equal columns. they never squeeze below a readable month label:
-     in a narrow column the chart scrolls inside itself instead, the same way
-     a wide table does. */
+  /* twelve equal columns that always fit the box they are given. minmax(0,1fr)
+     and a gap that shrinks with the viewport replace the old 34px floor, which
+     forced the grid to 496px and put a scrollbar under the chart that cut
+     November off at both the half-width size on /projects/ and on a phone. */
   .cv__chart {
     display: grid;
-    grid-template-columns: repeat(12, minmax(34px, 1fr));
-    gap: var(--space-8);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(3px, 0.9vw, 8px);
     align-items: end;
-    overflow-x: auto;
   }
 
   .cv__col {
@@ -291,13 +298,15 @@ const companiesCaption =
     min-width: 0;
   }
 
-  /* the count only fits once the chart has room for it */
+  /* the count only fits once the chart has room for it. nowrap keeps it on one
+     line: wrapped, it would push one column's bar lower than the rest. */
   .cv__count {
     display: none;
     font-size: 0.85rem;
     line-height: 1.4;
     color: var(--color-muted);
     text-align: center;
+    white-space: nowrap;
     margin: 0 0 var(--space-8);
   }
 
@@ -327,11 +336,14 @@ const companiesCaption =
     border: 2px solid var(--color-highlight);
   }
 
+  /* the label shrinks with the box rather than setting a floor the grid has to
+     honour, so twelve months stay on one line in a narrow column */
   .cv__month {
-    font-size: 0.85rem;
+    font-size: clamp(0.62rem, 1.5vw, 0.78rem);
     line-height: 1.3;
     color: var(--color-muted);
     text-align: center;
+    white-space: nowrap;
     margin: var(--space-8) 0 0;
   }
 
@@ -339,7 +351,7 @@ const companiesCaption =
      either way and the month labels stay on one baseline */
   .cv__year {
     display: block;
-    font-size: 0.85rem;
+    font-size: inherit;
     min-height: 1.3em;
   }
 

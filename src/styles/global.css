@@ -11,6 +11,7 @@
     6. shell        - the side panel + main column frame
     7. title band   - the filled band at the top of every page
     8. utilities    - text column, claim/proof, label-and-detail rows, tables
+    9. report pages - the executive summary band and inline report figures
 
   to change the look, edit the tokens in :root. the rules below only point at
   those tokens, so you rarely need to touch them.
@@ -75,12 +76,15 @@
   --color-row: #f2f0ea; /* tinted rows in the results statement */
   --color-highlight: #0b5d6b; /* the one mark a reader should notice */
 
-  /* space. these five values only. 64 above a section heading,
-     24 or less below it. */
+  /* space. these seven values only. 64 above a section heading,
+     24 or less below it. 32 and 48 are the report-page steps: the air around
+     an inline figure, and the gap under the executive summary. */
   --space-8: 8px;
   --space-16: 16px;
   --space-24: 24px;
+  --space-32: 32px;
   --space-40: 40px;
+  --space-48: 48px;
   --space-64: 64px;
 
   /* the one monospace face, for the fenced sql blocks and inline code */
@@ -89,8 +93,8 @@
 
   /* layout */
   --panel-width: 250px;
-  --reading-area: 1160px; /* includes the side margins */
-  --text-width: 38rem; /* about 60-75 characters */
+  --reading-area: 1360px; /* includes the side margins */
+  --text-width: 46rem; /* about 75-90 characters */
   --margin-x: clamp(18px, 5vw, 76px);
 }
 
@@ -304,8 +308,9 @@ a:hover {
 
 /* ---------------------------------------------------------------
    6. shell: the frame that never moves
-   one left edge for the panel, one for everything in the main column.
-   nothing is centered.
+   one left edge for the panel, and one reading area for everything in the
+   main column. that reading area is centered inside the main column, so a
+   wide monitor adds margin on both sides rather than all on the right.
    --------------------------------------------------------------- */
 
 .site-shell {
@@ -499,8 +504,9 @@ a:hover {
 
 /* ---------------------------------------------------------------
    7. title band
-   starts flush against the panel and runs to the right edge of the
-   window. its text lines up with the text below it.
+   the band's background runs the full width of the main column; its text
+   sits in the same centered reading area as the text below it, so the two
+   line up at every viewport width.
    --------------------------------------------------------------- */
 
 .title-band {
@@ -510,6 +516,10 @@ a:hover {
 
 .title-band__inner {
   max-width: var(--reading-area);
+  /* centered, so on an ultrawide monitor the band's text sits balanced in the
+     main column instead of hugging its left edge */
+  width: 100%;
+  margin-inline: auto;
   padding-inline: var(--margin-x);
   padding-block: var(--space-64) var(--space-40);
 }
@@ -520,7 +530,7 @@ a:hover {
 }
 
 .title-band__lead {
-  max-width: var(--text-width);
+  max-width: min(100%, 50rem);
   margin: var(--space-24) 0 0;
 }
 
@@ -528,18 +538,25 @@ a:hover {
   margin: var(--space-24) 0 0;
 }
 
-/* everything under the band lines up with the band's text */
+/* everything under the band lines up with the band's text: the same width,
+   the same padding and the same centering, so the two never drift apart */
 .page-body {
   max-width: var(--reading-area);
+  width: 100%;
+  margin-inline: auto;
   padding-inline: var(--margin-x);
   padding-block: var(--space-40) var(--space-64);
 }
 
 /* a page that has not been rewritten yet renders its markdown straight into
    .site-main. this keeps that text off the window edge until it gets a
-   .page-body wrapper of its own. */
+   .page-body wrapper of its own. an element that already is a .page-body is
+   excluded: it carries its own reading area and padding, and the narrow cap
+   below would crush a report into a ~450px column. */
 .site-main
-  > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, hr, img, article) {
+  > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, table, hr, img, article):not(
+    .page-body
+  ) {
   margin-inline: var(--margin-x);
   max-width: var(--text-width);
 }
@@ -570,6 +587,15 @@ a:hover {
 @media (min-width: 900px) {
   .claim-proof {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* stacked, the claim and its chart are one unit, and the gap between projects
+   is the larger one. a 4vw gap here read as a section break instead, which is
+   what made the projects page blur together on a phone. */
+@media (max-width: 899px) {
+  .claim-proof {
+    gap: var(--space-24);
   }
 }
 
@@ -699,9 +725,175 @@ a:hover {
   padding: 0.1em 0.35em;
 }
 
+/* ---------------------------------------------------------------
+   9. the write-up as a report
+   the executive summary at the top of a write-up, and the prose
+   column that lets an inline chart run wider than the text.
+   --------------------------------------------------------------- */
+
+/* the answer first: a tinted band with one accent edge, so a reader can see
+   where the summary stops and the working starts without a heading */
+.exec-summary {
+  width: 100%;
+  max-width: 100%;
+  background: var(--color-row);
+  border-left: 3px solid var(--color-highlight);
+  padding: var(--space-32) var(--space-32) var(--space-24);
+  margin-bottom: var(--space-48);
+}
+
+/* the one piece of uppercase on the page: it labels the band rather than
+   reading as a heading in the body's outline */
+.exec-summary__kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0 0 var(--space-16);
+}
+
+/* the conclusion, set larger than the findings under it */
+.exec-summary__bottom-line {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  margin: 0;
+  max-width: min(100%, 64rem);
+}
+
+.exec-summary__findings {
+  margin: var(--space-24) 0 0;
+  padding-left: 1.1rem;
+  max-width: min(100%, 64rem);
+}
+
+.exec-summary__findings li {
+  margin-bottom: var(--space-8);
+}
+
+.exec-summary__findings li:last-child {
+  margin-bottom: 0;
+}
+
+/* what the numbers cover: a quiet line under a thin rule, not a fourth bullet */
+.exec-summary__scope {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-16);
+  margin: var(--space-24) 0 0;
+  max-width: min(100%, 64rem);
+}
+
+@media (max-width: 899px) {
+  .exec-summary {
+    padding: var(--space-24) var(--space-24) var(--space-16);
+  }
+}
+
+/* wide: the band reads as an executive brief in two columns. the conclusion and
+   what it covers sit on the left, the findings it rests on beside them on the
+   right, so the summary fills the reading area instead of running one narrow
+   stack down a 1360px band. below 1024px it stays the single stack above. */
+@media (min-width: 1024px) {
+  .exec-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: var(--space-48);
+    align-items: start;
+  }
+
+  /* the conclusion on the left, with the scope line under it */
+  .exec-summary__lead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .exec-summary__scope {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* the findings beside them, down the right-hand column */
+  .exec-summary__findings {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    /* the first bullet lines up with the first line of the conclusion */
+    margin-top: 0;
+  }
+
+  /* the columns set the measure now, so the 64rem caps above stop here */
+  .exec-summary__bottom-line,
+  .exec-summary__findings,
+  .exec-summary__scope {
+    max-width: 100%;
+  }
+}
+
+/* --- the report body ------------------------------------------- */
+
+/* the prose keeps the reading column, but the column is set on each child so
+   a figure between two paragraphs can be wider than the text around it */
+.writeup-prose {
+  max-width: none;
+}
+
+/* text keeps a comfortable measure, but a generous one: the report sits in the
+   full reading area, so a narrow column reads as cramped next to the figures
+   beside it */
+.writeup-prose > :is(p, ul, ol, h2, h3, h4, blockquote) {
+  max-width: min(100%, 52rem);
+}
+
+/* a figure, a table or a code block uses the whole adaptive width instead */
+.writeup-prose > :is(.report-figure, table, pre) {
+  max-width: 100%;
+  width: 100%;
+}
+
+/* the wrapper a report puts around an inline chart or image in its .mdx. it
+   breathes wider than the text and carries a hairline top and bottom, so the
+   figure reads as part of the section it sits in rather than an interruption. */
+.report-figure {
+  max-width: 100%;
+  min-width: 0;
+  margin: var(--space-32) 0 var(--space-40);
+  padding: var(--space-32) 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.report-figure > :first-child {
+  margin-top: 0;
+}
+
+.report-figure > :last-child {
+  margin-bottom: 0;
+}
+
+/* two figures in a row share one rule between them instead of doubling it:
+   the first one's bottom rule and margin already separate the pair */
+.report-figure + .report-figure {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* a caption under an inline figure may use the figure's width, not the
+   narrower default the standalone captions take */
+.report-figure .caption {
+  max-width: min(100%, 54rem);
+}
+
 /* the "in progress" page (see src/config.ts) */
 .coming-soon {
   max-width: var(--text-width);
+  width: 100%;
+  margin-inline: auto;
   padding: var(--space-64) var(--margin-x);
 }
 

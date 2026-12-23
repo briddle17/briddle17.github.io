@@ -8,9 +8,11 @@ import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const projects = defineCollection({
-  // every .md file in src/content/projects/ becomes one write-up page.
+  // every .md or .mdx file in src/content/projects/ becomes one write-up page.
   // the file name becomes the url: macro-tracker.md -> /projects/macro-tracker/
-  loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
+  // .mdx is for the reports that place a chart inline, inside the section it
+  // belongs to; .md is still fine for a write-up with no components in it.
+  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/projects" }),
 
   // the required front matter fields
   schema: z.object({
@@ -31,6 +33,19 @@ const projects = defineCollection({
     // order sets the position on /projects/ (lowest first). write-ups without
     // an order fall to the back and sort by title.
     order: z.number().default(99),
+    // the answer first, above the body: the pyramid-method summary a reader
+    // gets before any of the working. optional, so a write-up that has not been
+    // rewritten into a report yet still builds.
+    executiveSummary: z
+      .object({
+        // one sentence: the conclusion, not the topic
+        bottomLine: z.string(),
+        // the two to four findings the bottom line rests on
+        findings: z.array(z.string()).min(1),
+        // what the numbers cover, and what they do not
+        scope: z.string().optional(),
+      })
+      .optional(),
   }),
 });
 

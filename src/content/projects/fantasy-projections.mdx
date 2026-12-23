@@ -1,0 +1,102 @@
+---
+title: "Fantasy Football Projections"
+description: "Weekly projections that beat a recent-average baseline by 7% on four held-out seasons, in whatever scoring a league uses."
+tags: ["Forecasting", "Probabilistic evaluation", "Backtesting", "Python"]
+status: "completed"
+repo: "https://github.com/briddle17/FantasyProjections"
+date: "2026-12-21"
+order: 1
+executiveSummary:
+  bottomLine: "The projections are about 7% more accurate than a player's own recency-weighted average, at every position and in every common scoring format, and four live weeks of 2026 scored in line with the backtest. The outcome ranges around them are honest rather than decorative, and Questionable players carry a tested probability of playing instead of a coin flip."
+  findings:
+    - "**7.0% lower error than the baseline (95% CI 5.7 to 8.2).** RMSE fell from 7.06 to 6.56 across 11,812 held-out player-games in half-PPR, with every position's interval clear of zero; the gain holds in full PPR (6.4%) and standard (7.7%)."
+    - "**The 80% ranges contain 79.7% of results.** Widening each range by how volatile a player has actually been lifted coverage for the most volatile third from 79.5% to 80.3% and improved the ceiling score (P90 pinball 1.2509 to 1.2479), though the ceiling still ranks players much the way the projection does."
+    - "**Availability is modeled, not assumed.** A play-probability model scored on 340 Questionable games cuts held-out Brier to 0.196 against 0.329 for assuming a Questionable player suits up, and a Kaplan-Meier return model over 861 injuries reaches 0.155 against 0.227 for the fixed rule it replaced."
+    - "**The method transfers.** The same build in the NBA scores 0.1833 Brier on whole-matchup win chances against 0.2467 for a coin flip, after a play-rate fix cut best-ball weekly total bias from +43.9 points to +5.4 on a realized 592.9."
+  scope: "nflverse data 2019-2026 plus injury and practice reports back to 2016; settings tuned on 2019-2022 and judged once on 11,812 player-games across 2023-2026, then run live for weeks 9-12 of 2026."
+---
+
+import IntervalChart from '../../components/IntervalChart.astro';
+
+## The projections cut error 7.0% against the baseline, at every position
+
+The baseline here is the number people actually eyeball before setting a lineup: a player's recency-weighted average. I tuned that baseline too rather than picking a weak one — a 16-week memory beats the usual 4-week version on the tuning years (6.91 vs 7.19 RMSE) — and the model still beats the fairer version (6.65). The metric is RMSE on 11,812 player-games across four seasons the model never saw, in half-PPR scoring.
+
+What to look for below is the width of each bar, not just where the circle sits. Each bar is the 95% confidence interval on the error reduction, and the sample behind QB is a quarter the size of WR's, so QB's larger estimate also carries the widest interval. Every interval clears zero.
+
+<div class="report-figure">
+  <IntervalChart />
+</div>
+
+| Position | Player-games | RMSE, model | RMSE, baseline | Reduction (95% CI) |
+|---|---:|---:|---:|---|
+| QB | 2,044 | 7.64 | 8.51 | 10.2% (6.8 to 13.4) |
+| RB | 3,194 | 6.60 | 7.00 | 5.7% (4.4 to 7.1) |
+| WR | 4,797 | 6.39 | 6.79 | 6.0% (4.8 to 7.2) |
+| TE | 1,777 | 5.56 | 5.94 | 6.4% (4.6 to 8.5) |
+| **All** | **11,812** | **6.56** | **7.06** | **7.0% (5.7 to 8.2)** |
+
+The gain is not a scoring-format artifact: it holds in full PPR (6.4%) and standard (7.7%). It also held when the model stopped being a backtest. Four live weeks of 2026, weeks 9 through 12, scored RMSE 6.74 against 6.66 for the same stretch in the backtest. The main cost in practice was players ruled out after the last projection ran, which is what the availability models further down are for.
+
+## The 80% ranges are honest, and they now widen for players who have actually been volatile
+
+A range is easy to fake. A band that ignores the player entirely, set wide enough, will cover 80% of results and tell you nothing. So coverage and sharpness have to be read together: the 80% ranges contain 79.7% of results, but they are only 3% sharper than a projection plus a fixed spread, which is the honest way to say the separation between players is modest.
+
+Where it did improve is the volatile tail. Widening each range by how much a player has actually bounced around — a shrunk past standard deviation, plus his projected share of team touchdowns — lifted coverage for the most volatile third of players from 79.5% to 80.3% and improved the ceiling score (P90 pinball 1.2509 to 1.2479). The figure below checks the same coverage claim per position and against live play: dots are the held-out backtest, diamonds are weeks 9-12 of 2026 with their 95% intervals, and the dashed line is the 80% target the ranges are aiming at.
+
+<div class="report-figure">
+  <figure>
+    <img
+      src="/images/fantasy-projections-range-coverage.png"
+      alt="Dot-and-interval chart of the share of results landing inside the 80% outcome range, by position. Held-out backtest values for 2023-2026 sit at roughly 77% for QB, 81% for RB, 80% for WR, 80% for TE and 79.7% for all skill positions. Live values for 2026 weeks 9-12 sit slightly higher with wide 95% intervals that all span the dashed 80% target line."
+    />
+    <figcaption class="caption">
+      Coverage of the 80% outcome ranges, by position. The held-out backtest
+      lands at 79.7% across all skill positions; the live weeks sit a little
+      high, but on four weeks of data every interval still spans the target.
+    </figcaption>
+  </figure>
+</div>
+
+Two honest caveats sit on top of that. The ceiling still ranks players close to the way the projection does — players who have been volatile are mostly the players who are projected high, so the two are hard to separate. And QBs and kickers clear their ceiling about 13% of the time instead of 10%. Tracing it, the cause is the 2023-26 level and scale drifting away from the tuning years, not the shape of the range itself.
+
+## Modeling availability closed the largest remaining source of live error
+
+A Questionable tag is where a projection usually gives up and assumes the player suits up. That assumption scores a Brier of 0.329. A model fit on 2016-2023 and scored on 340 Questionable games in 2024-2026 cuts it to 0.196, mostly by reading the practice report: a player who took a Full practice plays about 90% of the time, Limited 70%, and a player who did not practice at all 53%. Doubtful means roughly 0.3%. That probability is priced into the projection, the range and the simulations, and it refreshes every 4 minutes starting 90 minutes before kickoff.
+
+For players already ruled out, return timetables come from a Kaplan-Meier model over 861 injuries from 2016-2025, fit on 2016-2023 and scored on 2024-2025. It reaches a held-out Brier of 0.155 against 0.227 for the fixed rule it replaced.
+
+The same availability work is what carried the build into basketball. Absences now persist within a week instead of being redrawn each game, which pulled weekly games-played variance from 0.42 of the real figure to 0.93, and minutes freed by a sitting player are handed to his actual backups, which removed a -0.31 point bias when two or more rotation teammates sit. A separate usage bump was tested and dropped for counting the same effect twice.
+
+Ten weeks of 2025-26 gave 300 matchups, 2,700 category outcomes and 600 best-ball rosters to score against. Per-category win chances reach 0.1858 on Brier against 0.2461 for always saying 0.5, and whole-matchup win chances 0.1833 against 0.2467. The biggest single fix there was again a play-rate problem: best-ball totals ran 43.9 points high on a realized 592.9, because the box score omits the team games a player sat out, so drafted stars were credited with a 0.836 chance to play when they actually played 0.737 of the time. Fitting on every team game instead of only the listed rows brought the pool's predicted play rate to 0.752 against 0.737 actual, and the weekly total bias from +43.9 to +5.4, improving the category and matchup Brier scores from 0.1925 and 0.1988 along the way. The NBA win chances are still overconfident at the extremes, so the interface clamps them to 2-98% rather than showing a certainty the backtest does not support.
+
+## Problem and approach
+
+Fantasy platforms show projections, and sometimes a floor and ceiling, but rarely say how accurate either one is. I wanted projections I could check: built only from free public data, tested on seasons they never saw, and usable in any league's scoring.
+
+- **Data:** free nflverse player stats and betting lines, 2019-2026, plus injury and practice reports back to 2016 for the injury models.
+- **Top-down model:** betting lines set each team's expected points; expected points set team volume; team volume sets each player's share and efficiency; those give the player's stat line.
+- **Stat lines, not points.** The model projects yards, catches and touchdowns. Each league's own scoring rules turn them into points, so one projection serves half-PPR, PPR, standard or custom rules.
+- **Honest test:** settings were tuned on 2019-2022 and the model was judged once on 2023-2026. Every feature uses only games played before the one being projected. The model refits once a year on an expanding window, and when it re-projects a past week it is rebuilt from the data that existed that week.
+
+## Key modeling decisions
+
+- **Beat the baseline people actually use.** A recency-weighted average is the number in a manager's head. If a model cannot beat it, it is not worth running — so the baseline got tuned before the comparison, not after.
+- **Tune once, judge once,** so the held-out result cannot be tuned against.
+- **Check coverage and sharpness together,** because a range that ignores the player entirely still covers 80% of results.
+- **Two correlation ideas that did not work, and stayed out.** Receiver role tiers do split correlation with the quarterback (0.305 for a top target vs 0.204 for depth), and a Student-t copula is the textbook fix for shared bad weeks. Tested on 3,120 paired stacked matchups, neither beat the plain Gaussian copula out of sample, so both are off.
+- **The advice has to agree with itself.** Receipts grades a lineup against the lineup that maximized win chance, which is what Today and the Optimizer recommend, at 20,000 simulations. The League Analyzer reports how uncertain its schedule-luck number is, so a team is not called lucky on noise.
+
+## Limitations and next steps
+
+- **Recalibrate the ranges on recent seasons,** to close the QB and kicker overshoot, which is a drift problem rather than a shape problem.
+- **A ceiling that separates boom from bust** beyond what the projection already implies.
+- **Validate the live injury refresh over a full season.** The play-probability model is scored on past seasons and has only run live for a few weeks.
+- **Tighten the remaining NBA overconfidence at the extremes,** which is now variance rather than availability.
+- **A full season of live scoring,** since four weeks is agreement, not proof.
+
+## Links
+
+- **App tour:** [a walkthrough with screenshots](/projects/fantasy-projections/walkthrough/).
+- **Code and full evaluation:** the [repository](https://github.com/briddle17/FantasyProjections) is public, and `docs/EVALUATION.md` holds the evaluation write-up with every table, the range analysis, and the steps to reproduce the backtest.
+- **Data:** nflverse (free, public), 2019-2026.

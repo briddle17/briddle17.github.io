@@ -32,65 +32,202 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         width is what marks it as the evidence */}
     <CareerTimeline />
 
-    <div class="prose about-prose">
-      <p>
-        I am a BI and analytics engineer in Knoxville, TN, focused on reliable
-        SQL, reporting layers, and data modeling for payments and financial
-        data.
-      </p>
+    {/* below the timeline the page splits: the narrative on the left, the
+        same facts in scannable form on the right. one column under 960px. */}
+    <div class="about-grid">
+      <div class="about-prose">
+        <p>
+          I am a BI and analytics engineer in Knoxville, TN, focused on reliable
+          SQL, reporting layers, and data modeling for payments and financial
+          data.
+        </p>
 
-      <p>
-        I studied at the University of Tennessee's Haslam College of Business,
-        where I earned a B.S. in Business Analytics and Statistics (Dec 2022)
-        and an M.S. in Business Analytics (May 2024).
-      </p>
+        <p>
+          I studied at the University of Tennessee's Haslam College of Business,
+          where I earned a B.S. in Business Analytics and Statistics (Dec 2022)
+          and an M.S. in Business Analytics (May 2024).
+        </p>
 
-      <p>
-        Most of my production work comes from Enumerate, a B2B SaaS fintech in
-        payments, where I was a Business Intelligence Analyst from Oct 2024 to
-        Aug 2025. I worked in a sharded SQL Server (T-SQL) environment holding
-        100M+ payment records: normalizing relational models and restructuring
-        joins to cut query run times by about 40–50%, replacing ad hoc pulls
-        with automated daily reporting pipelines for accounts receivable and
-        payable (AR/AP) and customer performance, and building ETL-style SQL
-        workflows that load normalized
-        reporting tables and calculate KPIs from live production data. I also
-        validated schemas and tested data integrity for that environment's
-        Azure-to-AWS migration, then reconfigured the reporting pipelines with
-        zero critical dashboard downtime. The dashboards on top of that work
-        were built in Power BI and Tableau.
-      </p>
+        <p>
+          Most of my production work comes from Enumerate, a B2B SaaS fintech in
+          payments, where I was a Business Intelligence Analyst from Oct 2024 to
+          Aug 2025. I worked in a sharded SQL Server (T-SQL) environment holding
+          100M+ payment records: normalizing relational models and restructuring
+          joins to cut query run times by about 40–50%, replacing ad hoc pulls
+          with automated daily reporting pipelines for accounts receivable and
+          payable (AR/AP) and customer performance, and building ETL-style SQL
+          workflows that load normalized
+          reporting tables and calculate KPIs from live production data. I also
+          validated schemas and tested data integrity for that environment's
+          Azure-to-AWS migration, then reconfigured the reporting pipelines with
+          zero critical dashboard downtime. The dashboards on top of that work
+          were built in Power BI and Tableau.
+        </p>
 
-      <p>
-        Before that, I spent four years part-time at Apex Bank as an Operations
-        and Data Support Analyst, standardizing 1,500+ loan files into a single
-        digital format. That cleared a two-year backlog and cut document
-        retrieval time by about 40–50%.
-      </p>
+        <p>
+          Before that, I spent four years part-time at Apex Bank as an Operations
+          and Data Support Analyst, standardizing 1,500+ loan files into a single
+          digital format. That cleared a two-year backlog and cut document
+          retrieval time by about 40–50%.
+        </p>
 
-      <p>
-        Since Sep 2025 I have been building analytics projects of my own. Each
-        one gets measured against a real baseline, and I publish what did not
-        work next to what did. The write-ups are on the{' '}
-        <a href={`${base}/projects/`}>projects page</a>, and the{' '}
-        <a href={`${base}/resume/`}>resume</a> has the full detail.
-      </p>
+        <p>
+          Since Sep 2025 I have been building analytics projects of my own. Each
+          one gets measured against a real baseline, and I publish what did not
+          work next to what did. The write-ups are on the{' '}
+          <a href={`${base}/projects/`}>projects page</a>, and the{' '}
+          <a href={`${base}/resume/`}>resume</a> has the full detail.
+        </p>
 
-      <p>
-        If any of that is useful to you, start with the{' '}
-        <a href={`${base}/projects/`}>projects</a>. The code is on{' '}
-        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>, and{' '}
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a> reaches me directly.
-      </p>
+        <p>
+          If any of that is useful to you, start with the{' '}
+          <a href={`${base}/projects/`}>projects</a>. The code is on{' '}
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>, and{' '}
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a> reaches me directly.
+        </p>
+      </div>
+
+      {/* the aside repeats nothing the narrative does not already say: it just
+          puts the same facts where they can be scanned in five seconds */}
+      <aside class="about-aside" aria-label="At a glance">
+        <div class="about-aside__block">
+          <p class="about-aside__label">Focus areas</p>
+          <ul class="about-aside__list">
+            <li>SQL reporting layers and data modeling</li>
+            <li>Payments and AR/AP analytics</li>
+            <li>Data validation and migration testing</li>
+          </ul>
+        </div>
+
+        <div class="about-aside__block">
+          <p class="about-aside__label">Core stack</p>
+          <p class="about-aside__value">
+            SQL Server (T-SQL) · Power BI · Tableau · Python (pandas) · R · Excel ·
+            Git / GitHub · AWS &amp; Azure
+          </p>
+        </div>
+
+        <div class="about-aside__block">
+          <p class="about-aside__label">Location</p>
+          <p class="about-aside__value">
+            {SITE.location} · {SITE.relocation.toLowerCase()}
+          </p>
+        </div>
+
+        <div class="about-aside__block">
+          <p class="about-aside__label">Elsewhere</p>
+          <ul class="about-aside__list about-aside__list--links">
+            <li>
+              <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </li>
+            {SITE.linkedin && (
+              <li>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </li>
+            )}
+            <li>
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </li>
+            <li>
+              <a href={`${base}/resume/`}>Resume</a>
+              {SITE.resumePdf && (
+                <>
+                  {' · '}
+                  <a href={`${base}${SITE.resumePdf}`}>PDF</a>
+                </>
+              )}
+            </li>
+          </ul>
+        </div>
+      </aside>
     </div>
   </div>
 </BaseLayout>
 
 <style>
-  /* the timeline is wide, so the reading column needs its own air above it */
-  .about-prose {
+  /* the timeline is wide, so what follows it needs its own air above */
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 64px);
+    align-items: start;
     margin-top: var(--space-64);
+  }
+
+  /* stacked, the narrative still keeps a reading measure of its own */
+  .about-prose {
+    max-width: var(--text-width);
+  }
+
+  /* wide: the narrative and the at-a-glance column side by side. the left
+     column sets the measure, so the prose cap above is lifted here. */
+  @media (min-width: 960px) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+    }
+
+    .about-prose {
+      max-width: none;
+    }
+  }
+
+  /* --- the at-a-glance column ------------------------------------
+     thin rules and muted labels, the same treatment the detail rows
+     use elsewhere on the site. */
+
+  .about-aside__block {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-16);
+    margin-bottom: var(--space-24);
+  }
+
+  .about-aside__block:last-child {
+    margin-bottom: 0;
+  }
+
+  /* a label, not a heading: it names the rows under it */
+  .about-aside__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-8);
+  }
+
+  .about-aside__value {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .about-aside__list {
+    list-style: none;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+
+  .about-aside__list li {
+    margin-bottom: var(--space-8);
+  }
+
+  .about-aside__list li:last-child {
+    margin-bottom: 0;
+  }
+
+  /* the links sit on the tinted rows, so they read as one block of ways in */
+  .about-aside__list--links li {
+    background: var(--color-row);
+    padding: var(--space-8);
+    overflow-wrap: anywhere;
   }
 </style>

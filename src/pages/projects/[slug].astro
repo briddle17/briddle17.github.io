@@ -4,15 +4,14 @@
 // astro makes one page per write-up and fills in its name:
 // fantasy-projections.md -> /projects/fantasy-projections/
 //
-// readers often land straight here from a link, so the band carries the
-// result and the main chart sits right under it, before the body text
-// (design guide, section 8).
+// the page reads top-down in the pyramid order: the band carries the result,
+// the executive summary states the answer and the findings it rests on, and
+// only then does the body start. charts are not stacked above the prose any
+// more: a report embeds each one inline, in the section that frames it, by
+// wrapping it in <div class="report-figure"> inside its .mdx.
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TitleBand from '../../components/TitleBand.astro';
-import IntervalChart from '../../components/IntervalChart.astro';
-import CountBars from '../../components/CountBars.astro';
-import CfpbCharts from '../../components/CfpbCharts.astro';
 import { getCollection, render } from 'astro:content';
 
 // runs once at build time and tells astro which pages to make
@@ -28,41 +27,27 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project); // the markdown body, turned into html
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // the front matter stores the status as a slug; the page shows it in words
 const statusLabel =
   project.data.status === 'completed' ? 'Completed' : 'In progress';
 
 // "TODO" is a placeholder in a write-up that has not been cleaned up yet, so
-// it counts as missing for both of these
-const image =
-  project.data.image && project.data.image !== 'TODO'
-    ? project.data.image
-    : null;
+// it counts as missing
 const repo =
   project.data.repo && project.data.repo !== 'TODO' ? project.data.repo : null;
 
-// the chart or charts that back this write-up, if it has any. the data brief
-// is the one write-up that leads with a set rather than a single figure: its
-// three charts are the deliverable, so they all sit above the prose.
-const hasChart =
-  project.id === 'fantasy-projections' ||
-  project.id === 'job-search-pipeline' ||
-  project.id === 'cfpb-payments-brief';
+const summary = project.data.executiveSummary;
 
-// what the front-matter image actually shows. a write-up with an image but no
-// entry here still renders it, with the title as the alt text, so adding an
-// image never breaks the build; it just reads better once described here.
-const figures: Record<string, { alt: string; caption: string }> = {
-  'fantasy-projections': {
-    alt:
-      'Dot-and-interval chart: the share of results landing inside the 80% outcome ranges, by position, for the held-out backtest and for four live 2026 weeks, against a dashed line at the 80% target.',
-    caption:
-      "How often results land inside the model's 80% outcome ranges, by position: the held-out 2023–2026 backtest beside four live 2026 weeks, against the 80% target.",
-  },
+// a finding may open with a bold lead-in, written as "**Lead-in.** the rest".
+// splitting it here keeps the list rendering to plain elements, with no
+// markdown parser and nothing shipped to the browser. a plain finding with no
+// lead-in just comes back as one piece of text.
+const splitFinding = (finding: string) => {
+  const match = finding.match(/^\*\*(.+?)\*\*\s*(.*)$/s);
+  if (!match) return { lead: null, rest: finding };
+  return { lead: match[1], rest: match[2] };
 };
-const figure = image ? figures[project.id] : undefined;
 ---
 
 <BaseLayout title={project.data.title} description={project.data.description}>
@@ -80,39 +65,41 @@ const figure = image ? figures[project.id] : undefined;
 
   <article class="page-body">
     {
-      /* the evidence first, at the full width of the reading area. the change
-         in width is what marks it as the evidence. */
-      hasChart && (
-        <div class="writeup-chart">
-          {project.id === 'fantasy-projections' && <IntervalChart />}
-          {project.id === 'job-search-pipeline' && <CountBars />}
-          {project.id === 'cfpb-payments-brief' && (
-            <div class="writeup-chart-stack">
-              <CfpbCharts chart="volume" />
-              <CfpbCharts chart="issues" />
-              <CfpbCharts chart="companies" />
-            </div>
+      /* the answer before the working: whatever a reader takes away if they
+         stop here */
+      summary && (
+        <section class="exec-summary" aria-label="Executive summary">
+          {/* the label and the conclusion are one block, so on wide screens
+              they take the left column and the findings sit beside them.
+              the scope stays a direct child: it is placed under the lead on
+              wide screens, and keeps its place after the findings when the
+              band stacks (global.css, section 9). */}
+          <div class="exec-summary__lead">
+            <p class="exec-summary__kicker">Executive summary</p>
+            <p class="exec-summary__bottom-line">{summary.bottomLine}</p>
+          </div>
+          <ul class="exec-summary__findings">
+            {summary.findings.map((finding) => {
+              const { lead, rest } = splitFinding(finding);
+              return (
+                <li>
+                  {lead && <strong>{lead}</strong>}
+                  {lead && rest && ' '}
+                  {rest}
+                </li>
+              );
+            })}
+          </ul>
+          {summary.scope && (
+            <p class="exec-summary__scope">{summary.scope}</p>
           )}
-        </div>
+        </section>
       )
     }
 
-    <div class:list={['prose', { 'writeup-prose': hasChart }]}>
+    <div class="prose writeup-prose">
       <Content />
     </div>
-
-    {
-      image && (
-        <figure class="writeup-figure">
-          <img
-            src={`${base}${image}`}
-            alt={figure ? figure.alt : project.data.title}
-            loading="lazy"
-          />
-          {figure && <figcaption class="caption">{figure.caption}</figcaption>}
-        </figure>
-      )
-    }
   </article>
 </BaseLayout>
 
@@ -123,28 +110,5 @@ const figure = image ? figures[project.id] : undefined;
     color: var(--color-muted);
     max-width: var(--text-width);
     margin: var(--space-16) 0 0;
-  }
-
-  /* a write-up whose evidence is a set of figures: each one needs the same
-     air between it and the next as the prose gets below them */
-  .writeup-chart-stack {
-    display: grid;
-    gap: var(--space-64);
-  }
-
-  /* the chart above needs its own air before the reading column starts */
-  .writeup-prose {
-    margin-top: var(--space-64);
-  }
-
-  .writeup-figure {
-    margin: var(--space-64) 0 0;
-    max-width: var(--reading-area);
-  }
-
-  .writeup-figure img {
-    display: block;
-    width: 100%;
-    border: 1px solid var(--color-border);
   }
 </style>

@@ -30,7 +30,10 @@ const description = frontmatter?.description;
   <TitleBand title={title} lead={description} />
 
   <div class="page-body">
-    <div class="prose">
+    {/* the same treatment a write-up gets: the text keeps a reading measure,
+        while a table or a code block uses the whole reading area instead of
+        being squeezed into the text column (global.css, section 9) */}
+    <div class="prose writeup-prose">
       <slot />
     </div>
   </div>

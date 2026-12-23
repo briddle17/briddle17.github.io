@@ -1,17 +1,38 @@
 ---
 title: "T-SQL to Postgres: A Payments & BI Field Guide"
-description: "The dialect differences that change the answer without throwing an error when you move payments and BI analytics from SQL Server to Postgres: window frames, date math, casting, and reconciliation NULLs."
+description: "The four dialect differences that change your answer without throwing an error when payments and BI queries move from SQL Server to Postgres."
 tags: ["SQL", "PostgreSQL", "T-SQL", "Payments", "Reconciliation"]
 status: "completed"
 repo: "https://github.com/briddle17/sql-prep"
 date: "2026-12-21"
 draft: false
 order: 3
+executiveSummary:
+  bottomLine: "Most of the T-SQL-to-Postgres differences worth knowing do not throw an error. They return a plausible number that is wrong, which means a migrated payments or BI query can pass review and still report the wrong chargeback rate. These are the four places I actually got a wrong number back instead of an error message."
+  findings:
+    - "**`ROWS` counts rows, `RANGE` counts time.** `ROWS BETWEEN 6 PRECEDING` reaches back 8, 9 or 10 calendar days the moment a day has no activity, so a trailing 7-day chargeback rate quietly spans a week and a half; `LAG` has the same gap problem with none of the warning signs."
+    - "**`date_trunc` returns a timestamp, not a date.** Leave the `::date` off and a later join against a real `date` column either fails or, worse, succeeds against a differently-typed spine; `EXTRACT(HOUR ...)` resolves against the session time zone, so the same fraud rule fires differently in two sessions."
+    - "**There is no `TRY_CAST`, and integer division truncates silently.** A bare `::numeric` on a dirty column aborts the entire query on the first bad row, and `disputed / total` returns 0 rather than a rate unless the numerator is cast and the denominator wrapped in `NULLIF(..., 0)`."
+    - "**NULL semantics reverse the sort and drop reconciliation breaks.** Postgres sorts NULLs first on `DESC`, so every missing-side break floats above your largest real variance, and `l.amount <> s.amount` returns NULL instead of true whenever one side is missing, silently emptying the mismatch bucket."
+  scope: "Drawn from a set of payments-shaped SQL drills (chargeback rates, velocity rules, MoM growth, reconciliation breaks) written while moving my own queries off SQL Server habits, each with the trap it surfaces recorded next to the solution."
 ---
 
 **Most of the T-SQL-to-Postgres differences worth knowing don't throw an error. They return a plausible number that is wrong.** This is the short list I built while moving my own payments and BI queries off SQL Server habits, covering the four areas where the two dialects disagree about what a query returns.
 
+## Quick reference: four silent failure modes
+
+| T-SQL habit | Silent wrong result in Postgres | Safe Postgres form |
+|---|---|---|
+| `ROWS BETWEEN 6 PRECEDING` for a trailing 7 days | On a gappy series the frame spans 8-10 calendar days, so a "7-day rate" covers a week and a half | `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` |
+| `LAG(x) OVER (ORDER BY month)` for MoM growth | A month with no rows is skipped, so July's "prior month" is May and the growth percentage is wrong | `generate_series(...)` spine, `LEFT JOIN`, `COALESCE` to 0, *then* window |
+| `date_trunc('month', d)` left uncast | Returns a timestamp, so a later `USING (payment_month)` join fails or matches a differently-typed spine | `date_trunc('month', d)::date` |
+| `disputed / total` for a rate | Integer division truncates to 0 with no error; a zero denominator aborts the query | `round(100.0 * disputed / NULLIF(total, 0), 3)` |
+| `l.amount <> s.amount` to find breaks | Returns NULL, not true, when either side is missing, so those rows vanish from the mismatch bucket | `l.ledger_amount IS DISTINCT FROM s.settled_amount` |
+| `ORDER BY abs(variance) DESC` on an exception list | Postgres sorts NULLs *first* descending, so missing-side breaks sit above your largest real break | `ORDER BY abs(variance) DESC NULLS LAST` |
+
 ## 1. Window frames: `ROWS` counts rows, `RANGE` counts time
+
+**The wrong answer:** a trailing 7-day chargeback rate that actually covers ten days, reported without complaint.
 
 A trailing 7-day chargeback rate and a 60-minute velocity rule are the same shape: count the events inside a trailing span, per entity. T-SQL people reach for `ROWS BETWEEN 6 PRECEDING`. That counts six preceding **rows** of the result set, not six days.
 
@@ -38,6 +59,8 @@ Build the spine, `LEFT JOIN` the aggregate onto it, `COALESCE` to 0, *then* wind
 
 ## 2. Date math: the `DATEADD` equivalents, and what `date_trunc` returns
 
+**The wrong answer:** an overnight-activity fraud rule that returns different alerts for the same data in two different sessions.
+
 ```sql
 -- T-SQL                          -- Postgres
 DATEADD(day, 7, d)                d + INTERVAL '7 days'
@@ -52,6 +75,8 @@ GETUTCDATE()                      now() AT TIME ZONE 'UTC'
 `AT TIME ZONE 'UTC'` matters more than it looks. `EXTRACT(HOUR FROM some_timestamptz)` resolves against the session `TimeZone`, so an overnight-activity fraud rule returns different alerts for the same data in two different sessions. Pin the zone explicitly, and in production, ask whose business hours you are actually measuring.
 
 ## 3. Casting and division
+
+**The wrong answer:** a chargeback rate of 0, or a whole report that aborts on one bad row in a source column.
 
 There is no `TRY_CAST`. The closest honest equivalent is a guard:
 
@@ -71,6 +96,8 @@ SELECT round(100.0 * disputed / NULLIF(total, 0), 3);      -- what you meant
 Cast the numerator, and wrap the denominator in `NULLIF(..., 0)` every time. A quiet week really can have a zero denominator, and in Postgres that kills the whole query instead of spoiling one row.
 
 ## 4. NULLs and reconciliation
+
+**The wrong answer:** an exception list topped by the breaks you care least about, with the real mismatches missing from it entirely.
 
 Ledger-versus-settlement reconciliation is where Postgres's NULL semantics earn their keep, and where T-SQL defaults bite hardest.
 
@@ -96,6 +123,8 @@ CASE WHEN settled_key IS NULL THEN 'MISSING_SETTLEMENT'
 
 Finally, the free upgrade: `SUM(amt) FILTER (WHERE cond)` replaces `SUM(CASE WHEN cond THEN amt END)` and works on any aggregate, including `count(*) FILTER (WHERE status = 'disputed')`. It gets you the same result with a lot less to read.
 
-## Where this came from
+## Where this came from, and the repo
 
-A set of payments-shaped SQL drills I wrote for myself (chargeback rates, velocity rules, MoM growth, reconciliation breaks), each with the trap it's designed to surface written down next to the solution. The full cheat sheet covers row limiting, `DISTINCT ON`, `LATERAL` in place of `APPLY`, and identifier case folding. The four areas above are the ones where I got a wrong number back instead of an error message.
+A set of payments-shaped SQL drills I wrote for myself — chargeback rates, velocity rules, MoM growth, reconciliation breaks — each with the trap it's designed to surface written down next to the solution. The four areas above are the ones where I got a wrong number back instead of an error message.
+
+The full cheat sheet covers more than these: row limiting, `DISTINCT ON`, `LATERAL` in place of `APPLY`, and identifier case folding. It lives in the [sql-prep repository](https://github.com/briddle17/sql-prep), alongside the drills themselves and the solution for each one.
