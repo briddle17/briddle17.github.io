@@ -198,6 +198,21 @@ h2 {
   font-size: 1.55rem;
 }
 
+/* a jump from the table of contents lands with the heading clear of the top
+   edge rather than flush against it */
+.prose h2,
+.prose h3 {
+  scroll-margin-top: var(--space-24);
+}
+
+/* below 900px the side panel is a top bar, so a jump has to clear that too */
+@media (max-width: 899px) {
+  .prose h2,
+  .prose h3 {
+    scroll-margin-top: 72px;
+  }
+}
+
 h3 {
   font-size: 1.4rem;
   font-weight: 700;
@@ -304,6 +319,104 @@ a:hover {
 .skip-link:focus {
   left: 0;
   color: var(--color-background);
+}
+
+/* read out, never shown: the live region the copy buttons announce through */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* --- one-click copy -------------------------------------------
+   a quiet inline button beside the email address, and a square one in the
+   corner of every code block. both are apparatus, not calls to action, so
+   they stay small, square and outlined rather than filled.
+   the behaviour is the one inline script in BaseLayout.astro.
+   --------------------------------------------------------------- */
+
+.copy-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--color-muted);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 2px 6px;
+  margin-left: var(--space-8);
+  cursor: pointer;
+  /* the address and its button sit on one line even when the address wraps */
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.copy-btn:hover {
+  color: var(--color-highlight);
+  border-color: var(--color-highlight);
+}
+
+/* the confirmed state is the button's own text plus a firmer edge, so it
+   does not depend on color alone */
+.copy-btn[data-copied='true'] {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+/* on the navy panel and in the footer the paper palette disappears, so the
+   button borrows the panel's own quiet line and ivory text */
+.side-panel .copy-btn,
+.mobile-footer .copy-btn {
+  color: var(--color-panel-muted);
+  border-color: var(--color-panel-border);
+}
+
+.side-panel .copy-btn:hover,
+.mobile-footer .copy-btn:hover,
+.side-panel .copy-btn[data-copied='true'],
+.mobile-footer .copy-btn[data-copied='true'] {
+  color: var(--color-panel-text);
+  border-color: var(--color-panel-text);
+}
+
+/* the address and its button read as one line in the panel and the footer */
+.side-panel__email,
+.mobile-footer__email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-muted);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.code-copy-btn:hover {
+  color: var(--color-highlight);
+  border-color: var(--color-highlight);
+}
+
+.code-copy-btn[data-copied='true'] {
+  color: var(--color-text);
+  border-color: var(--color-text);
 }
 
 /* ---------------------------------------------------------------
@@ -899,4 +1012,142 @@ a:hover {
 
 .coming-soon p {
   color: var(--color-muted);
+}
+
+/* ---------------------------------------------------------------
+   10. print
+   a recruiter printing /resume/ or a write-up should get the page, not the
+   website: black ink on white paper, no navigation, no controls, and
+   nothing that splits across a page break mid-thought.
+   --------------------------------------------------------------- */
+
+@media print {
+  /* the frame and every control: none of it means anything on paper */
+  .side-panel,
+  .mobile-footer,
+  .skip-link,
+  .toc,
+  .writeup-nav,
+  .copy-btn,
+  .code-copy-btn,
+  .filter-bar,
+  .title-band__cta {
+    display: none !important;
+  }
+
+  /* one column, and the paper supplies the background */
+  .site-shell {
+    display: block;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+
+  /* the printer's own margin is the page margin, so the screen's generous
+     side margins only waste paper */
+  :root {
+    --margin-x: 0px;
+    --reading-area: 100%;
+  }
+
+  /* the band's tint prints as a grey wash, so it becomes a rule instead */
+  .title-band {
+    background: none;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .title-band__inner {
+    padding-block: 0 var(--space-16);
+  }
+
+  .title-band--tight .title-band__inner {
+    padding-block: 0 var(--space-8);
+  }
+
+  .page-body {
+    padding-block: var(--space-16) 0;
+    max-width: 100%;
+  }
+
+  /* the executive summary keeps its accent edge, which reads fine in black,
+     and loses the fill */
+  .exec-summary {
+    background: none;
+    border-left: 2px solid #000;
+    padding: 0 0 0 var(--space-16);
+    margin-bottom: var(--space-24);
+  }
+
+  /* the write-up's two-column body is a screen layout only */
+  .writeup-body {
+    display: block;
+  }
+
+  /* text may use the full page width on paper: the printer's margins already
+     keep the measure readable */
+  .writeup-prose > :is(p, ul, ol, h2, h3, h4, blockquote),
+  .text-col,
+  .prose,
+  .lead,
+  .caption {
+    max-width: 100%;
+  }
+
+  /* hairlines, not the warm paper border */
+  .detail-row,
+  .report-figure,
+  .exec-summary__scope,
+  .prose pre,
+  .prose th,
+  .prose td,
+  .table-wrap th,
+  .table-wrap td {
+    border-color: #ccc;
+  }
+
+  .prose th,
+  .table-wrap th {
+    border-bottom-color: #000;
+  }
+
+  .prose pre,
+  .prose :not(pre) > code {
+    background: none;
+    border-radius: 0;
+  }
+
+  /* the url behind a link is not printable here, so links print as plain
+     ink and keep their underline to show they were links */
+  a {
+    color: #000;
+  }
+
+  /* headings do not end a page, and these blocks do not split across one */
+  .detail-row,
+  .exec-summary,
+  .report-figure,
+  pre,
+  figure {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  /* on paper 64px above a heading is most of an inch of nothing */
+  h2 {
+    margin-top: var(--space-24);
+  }
+
+  h3 {
+    margin-top: var(--space-16);
+  }
 }

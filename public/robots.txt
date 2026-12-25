@@ -1,0 +1,8 @@
+# robots.txt
+# everything here is public, so every crawler may read every page.
+# the sitemap line is what google and bing look for first.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://briddle17.github.io/sitemap-index.xml

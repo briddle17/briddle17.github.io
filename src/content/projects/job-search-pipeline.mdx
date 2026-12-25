@@ -5,6 +5,17 @@ tags: ["LLM evaluation", "Classification metrics", "TypeScript", "Ollama"]
 status: "completed"
 date: "2026-12-21"
 order: 2
+featured: true
+categories: ["LLM & Automation"]
+homeSummary: "Local LLM classifiers and rule filters scored on hand-labeled job postings, built in TypeScript with Ollama. The filters catch 70% of experience mismatches (19 of 27) and keep 97–100% of the good matches."
+chart: "counts"
+claim:
+  heading: "Evaluated local LLM classifiers with 97–100% retention of good matches"
+  body:
+    - "A TypeScript pipeline that screens job postings with rule filters and majority-vote local models run through Ollama. Every filter was scored against hand-labeled evaluation sets, with 95% Wilson intervals, so I know what the precision and recall trade-off costs instead of guessing at it."
+    - "The filters are tuned to protect good postings: the experience filter catches 70% of mismatched-seniority postings (19 of 27) while keeping all 18 good ones, and the weaker 2-of-5 remote filter stays in the chart because letting a bad posting through costs seconds of review, while throwing a good one out loses it for good."
+  walkthrough: "/projects/job-search-pipeline/walkthrough/"
+  walkthroughLabel: "See the walkthrough"
 executiveSummary:
   bottomLine: "Cheap rules and a free local model can cut thousands of job postings a week down to a readable list without throwing away the ones worth applying to. Measured against my own labels, each filter wrongly removed between 0 and 3% of the good postings, and I know exactly what that costs in bad postings let through."
   findings:

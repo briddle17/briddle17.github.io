@@ -7,6 +7,12 @@ repo: "https://github.com/briddle17/sql-prep"
 date: "2026-12-21"
 draft: false
 order: 3
+categories: ["SQL & BI", "Payments & Risk"]
+claim:
+  heading: "Documented the T-SQL to Postgres differences that change your results without an error"
+  body:
+    - "A field guide for payments and BI analytics, written while moving my own queries off SQL Server habits: window frames, date arithmetic, safe casting, and reconciliation NULLs. Each entry pairs the T-SQL form with the Postgres one and names the wrong answer it produces."
+    - "The four areas it covers all go wrong without throwing an error: ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing."
 executiveSummary:
   bottomLine: "Most of the T-SQL-to-Postgres differences worth knowing do not throw an error. They return a plausible number that is wrong, which means a migrated payments or BI query can pass review and still report the wrong chargeback rate. These are the four places I actually got a wrong number back instead of an error message."
   findings:

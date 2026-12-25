@@ -61,7 +61,18 @@ function isCurrent(href: string): boolean {
   <div class="side-panel__contact">
     <p>{SITE.location}</p>
     <p>{SITE.relocation}</p>
-    <p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <!-- the address and a one-click copy of it: a recruiter pasting it into
+         an email client should not have to select the text by hand.
+         BaseLayout.astro carries the one script that handles [data-copy]. -->
+    <p class="side-panel__email">
+      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <button
+        type="button"
+        class="copy-btn"
+        data-copy={SITE.email}
+        aria-label="Copy email address">Copy</button
+      >
+    </p>
     <p>
       <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
     </p>

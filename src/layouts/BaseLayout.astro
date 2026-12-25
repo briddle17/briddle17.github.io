@@ -12,11 +12,22 @@ interface Props {
   title?: string;
   description?: string;
   frontmatter?: { title?: string; description?: string };
+  // the social card for this page, as a site-root path. every page has one
+  // built for it in src/pages/og/[...slug].png.ts; home is the fallback for
+  // anything that does not pass its own (404, the walkthrough pages).
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
 // .astro pages pass the title as title="..."
 // .md pages (home, about, resume, write-ups) pass it through their front matter
-const { title, description, frontmatter } = Astro.props as Props;
+const {
+  title,
+  description,
+  frontmatter,
+  ogImage = '/og/home.png',
+  ogImageAlt,
+} = Astro.props as Props;
 
 const pageName = title || frontmatter?.title || 'Portfolio';
 const pageDescription = description || frontmatter?.description || SITE.role;
@@ -34,8 +45,34 @@ if (showPlaceholder) {
   pageTitle = 'Portfolio in progress';
 }
 
-// the full url of this page, for the og:url tag
+// the full url of this page, for the og:url and canonical tags
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+
+// facebook, linkedin and x all want an absolute image url, not a path
+const ogImageUrl = new URL(ogImage, Astro.site ?? Astro.url).href;
+// same guard as the tab title: home's page name is already the name, so it
+// should not read "Brennan Riddle — Brennan Riddle"
+const ogAlt =
+  ogImageAlt ||
+  (pageName.includes(SITE.name) ? pageName : `${pageName} — ${SITE.name}`);
+
+// the one structured-data block on the site: it tells google that the pages
+// belong to a person, and links the two profiles that confirm it. kept in sync
+// with config.ts rather than hard-coded, and linkedin drops out if it is blank.
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: SITE.role,
+  url: Astro.site?.href ?? canonical,
+  sameAs: [SITE.github, SITE.linkedin].filter(Boolean),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Knoxville',
+    addressRegion: 'TN',
+    addressCountry: 'US',
+  },
+};
 ---
 
 <!doctype html>
@@ -46,10 +83,34 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
     {showPlaceholder && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+
+    {/* svg first for anything modern, .ico behind it for the browsers and
+        feed readers that still ask for one by name */}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta name="theme-color" content="#16232e" />
+
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(personJsonLd)}
+    />
   </head>
   <body>
     {
@@ -78,8 +139,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
             <p>
               {SITE.location} · {SITE.relocation}
             </p>
-            <p>
+            <p class="mobile-footer__email">
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy={SITE.email}
+                aria-label="Copy email address">Copy</button
+              >
             </p>
             <p>
               <a href={SITE.github} target="_blank" rel="noopener noreferrer">
@@ -94,8 +161,105 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
               </p>
             )}
           </footer>
+
+          {/* what the copy buttons announce. it is never seen: a screen
+              reader reads the change, everyone else sees the button's own
+              label swap to "Copied". */}
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
         </>
       )
     }
+
+    {/* the only script on the site: one-click copy for the email address and
+        for every code block in a write-up. no dependencies, and nothing here
+        is required for the page to work without it. */}
+    <script is:inline>
+      (() => {
+        const FEEDBACK_MS = 1800;
+        const status = () =>
+          document.querySelector('[data-copy-status]');
+
+        // navigator.clipboard needs a secure context, which file:// and plain
+        // http pages are not, so fall back to the old textarea trick there
+        async function writeText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(text);
+              return true;
+            } catch {
+              /* fall through to the textarea below */
+            }
+          }
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.top = '-9999px';
+          document.body.appendChild(area);
+          area.select();
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch {
+            ok = false;
+          }
+          document.body.removeChild(area);
+          return ok;
+        }
+
+        // the button says what happened, and says it for long enough to read
+        function confirmOn(button) {
+          const original = button.dataset.copyLabel || button.textContent;
+          button.dataset.copyLabel = original;
+          button.textContent = 'Copied';
+          button.dataset.copied = 'true';
+          const live = status();
+          if (live) live.textContent = 'Copied to clipboard';
+          window.clearTimeout(Number(button.dataset.copyTimer));
+          button.dataset.copyTimer = String(
+            window.setTimeout(() => {
+              button.textContent = original;
+              delete button.dataset.copied;
+              if (live) live.textContent = '';
+            }, FEEDBACK_MS)
+          );
+        }
+
+        // one listener for every copy button on the page, including the code
+        // ones injected below
+        document.addEventListener('click', async (event) => {
+          const button = event.target.closest('[data-copy], .code-copy-btn');
+          if (!button) return;
+
+          let text = button.dataset.copy;
+          if (text === undefined) {
+            // a code button copies its block, minus its own "Copy" label
+            const pre = button.closest('pre');
+            if (!pre) return;
+            const code = pre.querySelector('code');
+            text = (code || pre).innerText;
+          }
+          if (!text) return;
+
+          if (await writeText(text)) confirmOn(button);
+        });
+
+        // give every fenced block in a write-up its own copy button. the
+        // button is positioned against the <pre>, so the block needs to be a
+        // containing block for it.
+        for (const pre of document.querySelectorAll('.prose pre')) {
+          if (pre.querySelector('.code-copy-btn')) continue;
+          if (getComputedStyle(pre).position === 'static') {
+            pre.style.position = 'relative';
+          }
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'code-copy-btn';
+          button.setAttribute('aria-label', 'Copy code');
+          button.textContent = 'Copy';
+          pre.appendChild(button);
+        }
+      })();
+    </script>
   </body>
 </html>

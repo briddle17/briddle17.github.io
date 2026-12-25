@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const resumePdfHref = SITE.resumePdf ? `${base}${SITE.resumePdf}` : undefined;
 ---
 
-<BaseLayout title="Resume" description={headline}>
+<BaseLayout title="Resume" description={headline} ogImage="/og/resume.png">
   <TitleBand
     title="Resume"
     lead={headline}
@@ -32,6 +32,13 @@ const resumePdfHref = SITE.resumePdf ? `${base}${SITE.resumePdf}` : undefined;
     <p class="resume-contact">
       {SITE.location} · {SITE.relocation} · {SITE.phone} ·{' '}
       <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      {/* one-click copy, handled by the script in BaseLayout.astro */}
+      <button
+        type="button"
+        class="copy-btn"
+        data-copy={SITE.email}
+        aria-label="Copy email address">Copy</button
+      >
       {' · '}
       <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
       {SITE.linkedin && (

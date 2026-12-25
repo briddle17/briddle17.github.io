@@ -3,9 +3,11 @@
 // one claim-and-proof section per finished write-up: the finding and two
 // sentences on the left, the chart that backs it on the right.
 //
-// the list still comes from src/content/projects/, so adding a .md file adds a
-// section. the chart and the claim text are the only hand-written parts, keyed
-// off the project id, because only a finished project has a chart to show.
+// nothing on this page is keyed off a slug any more. the list comes from
+// src/content/projects/, and so does everything in it: claim.heading is the
+// finding, claim.body the paragraphs, claim.walkthrough the app tour, chart
+// names which component backs the claim, and categories drives the filter bar.
+// adding a write-up with those fields filled in adds a full section here.
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TitleBand from '../../components/TitleBand.astro';
@@ -13,7 +15,7 @@ import IntervalChart from '../../components/IntervalChart.astro';
 import CountBars from '../../components/CountBars.astro';
 import CfpbCharts from '../../components/CfpbCharts.astro';
 import { getCollection } from 'astro:content';
-import { SITE } from '../../config';
+import { IN_PROGRESS_PROJECTS, SITE } from '../../config';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -24,59 +26,39 @@ projects.sort(
     a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
 );
 
-// the heading states the finding, not the project name (design guide, 2.4)
-const claims: Record<
-  string,
-  { finding: string; body: string[]; walkthrough?: string }
-> = {
-  'fantasy-projections': {
-    finding: 'Cut fantasy football projection error 7.0% across four held-out seasons',
-    body: [
-      'A projection engine in Python, FastAPI, and React, built on nflverse data from 2019–2026. Settings were tuned on 2019–2022 and the model was judged once on 2023–2026, so the held-out result could not be tuned against.',
-      'The gain holds at every position and in every common scoring format, and four live weeks of 2026 scored in line with the backtest. A separate model gives Questionable players a tested probability of playing, cutting Brier score to 0.196 from 0.329.',
-    ],
-    walkthrough: `${base}/projects/fantasy-projections/walkthrough/`,
-  },
-  'job-search-pipeline': {
-    finding: 'Evaluated local LLM classifiers with 97–100% retention of good matches',
-    body: [
-      'A TypeScript pipeline that screens job postings with rule filters and majority-vote local models run through Ollama. Every filter was scored against hand-labeled evaluation sets, with 95% Wilson intervals, so I know what the precision and recall trade-off costs instead of guessing at it.',
-      'The filters are tuned to protect good postings: the experience filter catches 70% of mismatched-seniority postings (19 of 27) while keeping all 18 good ones, and the weaker 2-of-5 remote filter stays in the chart because letting a bad posting through costs seconds of review, while throwing a good one out loses it for good.',
-    ],
-    walkthrough: `${base}/projects/job-search-pipeline/walkthrough/`,
-  },
-  'tsql-postgres-guide': {
-    finding:
-      'Documented the T-SQL to Postgres differences that change your results without an error',
-    body: [
-      'A field guide for payments and BI analytics, written while moving my own queries off SQL Server habits: window frames, date arithmetic, safe casting, and reconciliation NULLs. Each entry pairs the T-SQL form with the Postgres one and names the wrong answer it produces.',
-      'The four areas it covers all go wrong without throwing an error: ROWS instead of RANGE turning a 7-day rate into a ten-day one when a day has no activity, LAG stepping over a missing month without a generate_series spine, integer division truncating a chargeback rate to zero, and an inequality test dropping every row where one side of a reconciliation is missing.',
-    ],
-  },
-  'cfpb-payments-brief': {
-    finding:
-      'Found the growth in 40,977 payments complaints is wallet friction, not fraud',
-    body: [
-      'A 12-month slice of CFPB complaints about money transfer, virtual currency and money service products, Dec 2025 to Nov 2026, pulled as the full population instead of a sample: 40,977 complaints from 482 companies, verified against the API count so it had not hit the 100,000-row export cap.',
-      'Second-half volume rose 10.6% over the first half, but fraud or scam complaints stayed flat even though they are still the largest category at 29.0%. The growth is in wallet account management (+51.8%) and funds availability (+25.1%). On response quality, 97.68% of complaints were answered on time, which makes TClub Inc stand out at 9.8% on 450 complaints and 25.63 days to route against 2.03 overall.',
-    ],
-  },
+// the short word each category answers to in the url, so a link can be handed
+// out as /projects/?tag=payments rather than ?tag=payments-%26-risk. a
+// category with no entry here falls back to a slug of its own label.
+const CATEGORY_SLUGS: Record<string, string> = {
+  'SQL & BI': 'sql',
+  'Payments & Risk': 'payments',
+  'Forecasting & ML': 'ml',
+  'LLM & Automation': 'llm',
 };
 
-// only a finished project with a chart gets the two-column claim-and-proof
-// layout. without one, the second column would sit empty and squeeze the prose
-// into half the width for no reason, so those sections run full width with the
-// text held to the normal reading column.
-const withChart = new Set([
-  'fantasy-projections',
-  'job-search-pipeline',
-  'cfpb-payments-brief',
-]);
+const slugify = (label: string) =>
+  CATEGORY_SLUGS[label] ??
+  label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+// the filter bar, in the order the projects introduce the categories, so the
+// pills follow the page rather than an alphabet
+const categories: { label: string; slug: string }[] = [];
+for (const project of projects) {
+  for (const label of project.data.categories) {
+    if (!categories.some((c) => c.label === label)) {
+      categories.push({ label, slug: slugify(label) });
+    }
+  }
+}
 ---
 
 <BaseLayout
   title="Projects"
   description="Analytics projects measured against a baseline, with the intervals shown."
+  ogImage="/og/projects.png"
 >
   <TitleBand
     title="Projects"
@@ -85,112 +67,346 @@ const withChart = new Set([
   />
 
   <div class="page-body">
+    {/* the filter bar works without javascript turned off being a problem: with
+        no script every project is simply shown, which is the default state. */}
     {
-      projects.map((project, i) => {
-        const claim = claims[project.id];
-        const hasChart = withChart.has(project.id);
-        // 01, 02, 03 ... the count a reader can keep their place in
-        const index = String(i + 1).padStart(2, '0');
-        // the category the project belongs to, or its status while it has none
-        const eyebrowMeta =
-          project.data.status === 'completed'
-            ? (project.data.tags[0] ?? 'Completed')
-            : 'In progress';
-        return (
-          <section class:list={['project-section', { 'claim-proof': hasChart }]}>
-            <div class={hasChart ? undefined : 'text-col'}>
-              {/* the heading states the finding, so the project's own name and
-                  number sit above it as the anchor you scroll to */}
-              <div class="project-eyebrow">
-                <span class="project-eyebrow__index">{index}</span>
-                <span class="project-eyebrow__title">{project.data.title}</span>
-                <span class="project-eyebrow__meta">{eyebrowMeta}</span>
-              </div>
-              <h2 class="project-finding">
-                {claim ? claim.finding : project.data.title}
-              </h2>
-              {claim ? (
-                claim.body.map((line) => <p>{line}</p>)
-              ) : (
-                <p>{project.data.description}</p>
-              )}
-              <p class="project-cta">
-                <a class="btn" href={`${base}/projects/${project.id}/`}>
-                  Read the write-up
-                </a>
-              </p>
-              {claim?.walkthrough && (
-                <p class="project-link">
-                  <a href={claim.walkthrough}>See the walkthrough</a>
-                </p>
-              )}
-            </div>
-
-            {hasChart && (
-              <div class="project-proof">
-                {project.id === 'fantasy-projections' && <IntervalChart />}
-                {project.id === 'job-search-pipeline' && <CountBars />}
-                {project.id === 'cfpb-payments-brief' && (
-                  <CfpbCharts chart="volume" />
-                )}
-              </div>
-            )}
-          </section>
-        );
-      })
+      categories.length > 1 && (
+        <div class="filter-bar" role="group" aria-label="Filter projects by area">
+          <span class="filter-bar__label">Filter</span>
+          <button
+            type="button"
+            class="filter-pill"
+            data-tag="all"
+            data-label="All"
+            aria-pressed="true"
+          >
+            All
+          </button>
+          {categories.map((category) => (
+            <button
+              type="button"
+              class="filter-pill"
+              data-tag={category.slug}
+              data-label={category.label}
+              aria-pressed="false"
+            >
+              {category.label}
+            </button>
+          ))}
+        </div>
+      )
     }
 
-    {/* the same divider the finished projects carry, so the list of what is
-        still being built reads as its own block */}
-    <section class="project-section">
-      <h2>In progress</h2>
-      <p class="text-col">
-        Three projects I am still building. Their write-ups will follow the same
-        rule as the ones above: a baseline, an interval, and an honest account
-        of what did not work.
-      </p>
-      <div class="detail-list">
-        <div class="detail-row">
-          <p class="detail-row__label">CFPB Complaints Monitor</p>
-          <p class="detail-row__detail">
-            Consumer financial complaint trends and institution response
-            patterns, loaded into Postgres and modeled in dbt with tests on
-            every source and staging layer, then surfaced in Tableau. The
-            12-month payments brief above is the published first slice of this
-            data; the scheduled dbt-and-Tableau monitor around it is still
-            being built.
-          </p>
+    <p class="filter-status" hidden>
+      <span class="filter-status__count" aria-live="polite" />
+      <button type="button" class="filter-status__reset">Show all</button>
+    </p>
+
+    {/* the sections stay inside one wrapper so the first-of-list rules below
+        (no rule above the first project) keep working with the bar above */}
+    <div class="project-list">
+      {
+        projects.map((project, i) => {
+          const claim = project.data.claim;
+          const chart = project.data.chart;
+          const hasChart = Boolean(chart);
+          // 01, 02, 03 ... the count a reader can keep their place in
+          const index = String(i + 1).padStart(2, '0');
+          // the category the project belongs to, or its status while it has none
+          const eyebrowMeta =
+            project.data.status === 'completed'
+              ? (project.data.tags[0] ?? 'Completed')
+              : 'In progress';
+          return (
+            <section
+              class:list={['project-section', { 'claim-proof': hasChart }]}
+              data-categories={project.data.categories
+                .map((label) => slugify(label))
+                .join(' ')}
+            >
+              <div class={hasChart ? undefined : 'text-col'}>
+                {/* the heading states the finding, so the project's own name and
+                    number sit above it as the anchor you scroll to */}
+                <div class="project-eyebrow">
+                  <span class="project-eyebrow__index">{index}</span>
+                  <span class="project-eyebrow__title">{project.data.title}</span>
+                  <span class="project-eyebrow__meta">{eyebrowMeta}</span>
+                </div>
+                <h2 class="project-finding">
+                  {claim ? claim.heading : project.data.title}
+                </h2>
+                {claim ? (
+                  claim.body.map((line) => <p>{line}</p>)
+                ) : (
+                  <p>{project.data.description}</p>
+                )}
+                <p class="project-cta">
+                  <a class="btn" href={`${base}/projects/${project.id}/`}>
+                    Read the write-up
+                  </a>
+                </p>
+                {claim?.walkthrough && (
+                  <p class="project-link">
+                    <a href={`${base}${claim.walkthrough}`}>
+                      {claim.walkthroughLabel ?? 'See the walkthrough'}
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              {hasChart && (
+                <div class="project-proof">
+                  {chart === 'interval' && <IntervalChart />}
+                  {chart === 'counts' && <CountBars />}
+                  {chart === 'cfpb' && <CfpbCharts chart="volume" />}
+                </div>
+              )}
+            </section>
+          );
+        })
+      }
+
+      {/* the same divider the finished projects carry, so the list of what is
+          still being built reads as its own block. it carries no
+          data-categories, so filtering never hides it. */}
+      <section class="project-section">
+        <h2>In progress</h2>
+        <p class="text-col">
+          Three projects I am still building. Their write-ups will follow the same
+          rule as the ones above: a baseline, an interval, and an honest account
+          of what did not work.
+        </p>
+        <div class="detail-list">
+          {
+            IN_PROGRESS_PROJECTS.map((project) => (
+              <div class="detail-row">
+                <p class="detail-row__label">{project.title}</p>
+                <p class="detail-row__detail">{project.detail}</p>
+              </div>
+            ))
+          }
         </div>
-        <div class="detail-row">
-          <p class="detail-row__label">NYC AP Warehouse</p>
-          <p class="detail-row__detail">
-            Municipal accounts-payable disbursements modeled into a dimensional
-            warehouse in Postgres and dbt: conformed dimensions, a documented
-            fact grain, and schema tests in CI, reported through Power BI.
-          </p>
-        </div>
-        <div class="detail-row">
-          <p class="detail-row__label">Card Fraud Strategy</p>
-          <p class="detail-row__detail">
-            End-to-end transaction fraud modeling in Python: feature
-            engineering, threshold selection against a cost matrix instead of a
-            single score, and drift monitoring on the deployed model.
-          </p>
-        </div>
-      </div>
-      <p class="project-link">
-        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>{' '}
-        has the active repos.
-      </p>
-    </section>
+        <p class="project-link">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>{' '}
+          has the active repos.
+        </p>
+      </section>
+    </div>
   </div>
 </BaseLayout>
 
+<script>
+  // the filter bar. no framework, no fetch: every section is already in the
+  // page, so filtering is only a matter of hiding the ones that do not match
+  // and keeping the url in step so the filtered view can be linked to.
+  const bar = document.querySelector<HTMLElement>('.filter-bar');
+  const pills = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.filter-pill'),
+  );
+  const sections = Array.from(
+    document.querySelectorAll<HTMLElement>('.project-section[data-categories]'),
+  );
+  const status = document.querySelector<HTMLElement>('.filter-status');
+  const count = document.querySelector<HTMLElement>('.filter-status__count');
+  const reset = document.querySelector<HTMLButtonElement>(
+    '.filter-status__reset',
+  );
+
+  if (bar && pills.length && sections.length) {
+    const tags = pills
+      .map((pill) => pill.dataset.tag ?? '')
+      .filter((tag) => tag && tag !== 'all');
+
+    // accepts the exact slug first, then anything that reads like it, so a
+    // hand-typed ?tag=SQL or ?tag=machine-learning still lands somewhere
+    // sensible instead of showing nothing.
+    const resolve = (raw: string | null) => {
+      const query = (raw ?? '').trim().toLowerCase();
+      if (!query || query === 'all') return null;
+      if (tags.includes(query)) return query;
+      for (const pill of pills) {
+        const slug = pill.dataset.tag ?? '';
+        if (!slug || slug === 'all') continue;
+        const label = (pill.dataset.label ?? '').toLowerCase();
+        if (slug.includes(query) || query.includes(slug) || label.includes(query)) {
+          return slug;
+        }
+      }
+      return null;
+    };
+
+    const apply = (tag: string | null) => {
+      let shown = 0;
+      let first: HTMLElement | null = null;
+      for (const section of sections) {
+        const own = (section.dataset.categories ?? '').split(/\s+/);
+        const match = !tag || own.includes(tag);
+        section.hidden = !match;
+        section.classList.remove('is-first-visible');
+        if (match) {
+          shown += 1;
+          if (!first) first = section;
+        }
+      }
+      // the rule above a section separates it from the one before it, so
+      // whichever section is now on top should not carry one
+      first?.classList.add('is-first-visible');
+
+      for (const pill of pills) {
+        const slug = pill.dataset.tag ?? '';
+        const active = tag ? slug === tag : slug === 'all';
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+
+      if (status && count) {
+        if (tag) {
+          const noun = shown === 1 ? 'project' : 'projects';
+          count.textContent = `Showing ${shown} of ${sections.length} ${noun}`;
+          status.hidden = false;
+        } else {
+          count.textContent = '';
+          status.hidden = true;
+        }
+      }
+    };
+
+    const setUrl = (tag: string | null) => {
+      const url = new URL(window.location.href);
+      if (tag) url.searchParams.set('tag', tag);
+      else url.searchParams.delete('tag');
+      history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    };
+
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        const slug = pill.dataset.tag ?? '';
+        const tag = slug === 'all' ? null : slug;
+        apply(tag);
+        setUrl(tag);
+      });
+    }
+
+    reset?.addEventListener('click', () => {
+      apply(null);
+      setUrl(null);
+      // send focus somewhere predictable now that the button has gone
+      pills.find((pill) => pill.dataset.tag === 'all')?.focus();
+    });
+
+    // a pre-filtered link, e.g. /projects/?tag=sql
+    const initial = resolve(
+      new URL(window.location.href).searchParams.get('tag'),
+    );
+    apply(initial);
+    // rewrite a loose ?tag= into the slug it resolved to, or drop it if it
+    // matched nothing, so the url always describes what is on screen
+    setUrl(initial);
+  }
+</script>
+
 <style>
+  /* the filter bar. squared off like every other control on the site: no
+     rounded corners, one hairline border, and the active pill filled solid
+     the way .btn is, so it reads as a pressed state and not a hover. */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-16) 0;
+    margin: 0 0 var(--space-32);
+  }
+
+  /* the one uppercase label here, matching the project eyebrow above */
+  .filter-bar__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-right: var(--space-8);
+  }
+
+  .filter-pill {
+    border: 1px solid var(--color-border);
+    border-radius: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    padding: var(--space-8) var(--space-16);
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-text);
+    color: var(--color-highlight);
+  }
+
+  .filter-pill[aria-pressed='true'] {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-background);
+  }
+
+  .filter-pill[aria-pressed='true']:hover {
+    background: var(--color-highlight);
+    border-color: var(--color-highlight);
+    color: var(--color-background);
+  }
+
+  .filter-pill:focus-visible {
+    outline: 2px solid var(--color-highlight);
+    outline-offset: 3px;
+  }
+
+  /* only on screen while a filter is on, so the count never sits there
+     reporting that all four of four are showing */
+  .filter-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-8) var(--space-16);
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    /* no top margin: it collapses with the bar's bottom margin, so the gap
+       above the list is the same whether the count is showing or not */
+    margin: 0 0 var(--space-32);
+  }
+
+  .filter-status[hidden] {
+    display: none;
+  }
+
+  /* a link, not a second button: the pills already carry the button weight */
+  .filter-status__reset {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+
+  .filter-status__reset:hover {
+    color: var(--color-highlight);
+  }
+
   .project-section {
     margin-top: var(--space-64);
+  }
+
+  .project-section[hidden] {
+    display: none;
   }
 
   /* the first section already has the band above it */
@@ -214,6 +430,15 @@ const withChart = new Set([
       border-top-width: 2px;
       border-top-color: var(--color-text);
     }
+  }
+
+  /* the rule above a section divides it from the one before it, so whichever
+     section a filter has left on top loses it. unfiltered this lands on the
+     first child, which already has no rule, so nothing moves. */
+  .project-section.is-first-visible {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
   }
 
   /* h2 carries 64px above it from global.css, which the section already

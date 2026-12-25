@@ -42,3 +42,37 @@ export const SITE = {
   linkedin: 'https://www.linkedin.com/in/brennannriddle',
   resumePdf: '/brennan-riddle-resume.pdf',
 };
+
+// the projects that have no write-up yet, in the order both pages list them.
+// they are not in src/content/projects/ because there is nothing to render: a
+// write-up only exists once it has a result to report. until then this is the
+// one place the list lives, so home and /projects/ can never disagree about
+// what is being built.
+//
+// each row carries two lengths of the same description, because the two pages
+// give them different room:
+//   summary - one line, for the "In progress" rows on home
+//   detail  - the fuller paragraph, for the block at the foot of /projects/
+export const IN_PROGRESS_PROJECTS = [
+  {
+    title: 'CFPB Complaints Monitor',
+    summary:
+      'Tracks consumer financial complaint trends and institution response patterns with Postgres, dbt, and Tableau.',
+    detail:
+      "Consumer financial complaint trends and institution response patterns, loaded into Postgres and modeled in dbt with tests on every source and staging layer, then surfaced in Tableau. The 12-month payments brief above is the published first slice of this data; the scheduled dbt-and-Tableau monitor around it is still being built.",
+  },
+  {
+    title: 'NYC AP Warehouse',
+    summary:
+      'Models municipal accounts-payable disbursements into a tested dimensional warehouse with Postgres, dbt, and Power BI.',
+    detail:
+      'Municipal accounts-payable disbursements modeled into a dimensional warehouse in Postgres and dbt: conformed dimensions, a documented fact grain, and schema tests in CI, reported through Power BI.',
+  },
+  {
+    title: 'Card Fraud Strategy',
+    summary:
+      'End-to-end transaction fraud modeling, threshold cost analysis, and drift monitoring in Python.',
+    detail:
+      'End-to-end transaction fraud modeling in Python: feature engineering, threshold selection against a cost matrix instead of a single score, and drift monitoring on the deployed model.',
+  },
+];

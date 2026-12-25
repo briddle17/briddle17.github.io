@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- favicon.svg
+     a BR monogram drawn as plain rectangles on a 64-unit grid, so every edge
+     lands on a whole pixel when a browser scales it down to 16 or 32px. no
+     <text>, so it needs no font and renders the same in every renderer
+     (including @resvg/resvg-js, which makes favicon.ico from this file).
+     colours are the site palette: navy panel, ivory panel text, teal accent. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BR monogram">
+  <rect width="64" height="64" fill="#16232e"/>
+
+  <!-- B: stem, three horizontals, two short right verticals framing the counters -->
+  <g fill="#f4f2ec">
+    <rect x="12" y="13" width="6" height="32"/>
+    <rect x="18" y="13" width="12" height="6"/>
+    <rect x="24" y="19" width="6" height="7"/>
+    <rect x="18" y="26" width="12" height="6"/>
+    <rect x="24" y="32" width="6" height="7"/>
+    <rect x="18" y="39" width="12" height="6"/>
+
+    <!-- R: the same bowl, then a straight diagonal leg instead of a second bowl -->
+    <rect x="34" y="13" width="6" height="32"/>
+    <rect x="40" y="13" width="12" height="6"/>
+    <rect x="46" y="19" width="6" height="7"/>
+    <rect x="40" y="26" width="12" height="6"/>
+    <path d="M40 32h6l6 13h-6z"/>
+  </g>
+
+  <!-- the accent bar that runs under the panel type on the site -->
+  <rect x="0" y="56" width="64" height="8" fill="#0b5d6b"/>
+</svg>

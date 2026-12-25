@@ -3,9 +3,8 @@ title: "Pitcher Breakout Analysis"
 description: "TODO"
 tags: ["R", "SQL"]
 status: "in-progress"
-image: "TODO"
 repo: "TODO"
-date: "TODO"
+# date: add it when the write-up is published, e.g. date: "2026-12-01"
 draft: true
 # the pyramid-method summary that renders above the body: the answer first.
 # uncomment and fill it in when there are real numbers to put here.

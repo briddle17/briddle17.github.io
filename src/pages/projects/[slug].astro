@@ -18,15 +18,51 @@ import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
   // drafts get no page at all, so nothing can link to a half-written write-up
   const projects = await getCollection('projects', ({ data }) => !data.draft);
+
+  // the same order /projects/ lists them in, so "next project" walks the
+  // reader through the set in the order the site presents it
+  const ordered = projects.sort((a, b) => {
+    const byOrder = (a.data.order ?? 99) - (b.data.order ?? 99);
+    if (byOrder !== 0) return byOrder;
+    return a.data.title.localeCompare(b.data.title);
+  });
+
   const paths = [];
-  for (const project of projects) {
-    paths.push({ params: { slug: project.id }, props: { project } });
+  for (let i = 0; i < ordered.length; i++) {
+    const project = ordered[i];
+    const prev = ordered[i - 1];
+    const next = ordered[i + 1];
+    paths.push({
+      params: { slug: project.id },
+      props: {
+        project,
+        // only what the links need, so the page props stay small
+        prevProject: prev ? { id: prev.id, title: prev.data.title } : null,
+        nextProject: next ? { id: next.id, title: next.data.title } : null,
+      },
+    });
   }
   return paths;
 }
 
-const { project } = Astro.props;
-const { Content } = await render(project); // the markdown body, turned into html
+const { project, prevProject, nextProject } = Astro.props;
+// headings comes from astro: every heading in the body, with its depth and the
+// id the renderer gave it, which is what the table of contents links to
+const { Content, headings } = await render(project);
+
+// only the top-level sections: h3s under them would turn a short list into an
+// outline, which is not what a reader skimming a report wants
+const tocHeadings = headings.filter((h) => h.depth === 2);
+
+// a rough read time, from the source body rather than the rendered html: the
+// mdx import lines and any tags are not prose, so they come out before the
+// words are counted. 220 wpm is the usual figure for considered reading.
+const bodyWords = (project.body ?? '')
+  .replace(/^import\s.+$/gm, '')
+  .replace(/<[^>]+>/g, ' ')
+  .split(/\s+/)
+  .filter(Boolean).length;
+const readingTime = `${Math.max(1, Math.round(bodyWords / 220))} min read`;
 
 // the front matter stores the status as a slug; the page shows it in words
 const statusLabel =
@@ -50,10 +86,14 @@ const splitFinding = (finding: string) => {
 };
 ---
 
-<BaseLayout title={project.data.title} description={project.data.description}>
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+  ogImage={`/og/${project.id}.png`}
+>
   <TitleBand title={project.data.title} lead={project.data.description}>
     <p class="writeup-meta">
-      {statusLabel} · {project.data.tags.join(' · ')}
+      {statusLabel} · {readingTime} · {project.data.tags.join(' · ')}
       {repo && (
         <>
           {' · '}
@@ -97,9 +137,57 @@ const splitFinding = (finding: string) => {
       )
     }
 
-    <div class="prose writeup-prose">
-      <Content />
+    {/* the table of contents and the prose are one unit: on a wide screen the
+        list becomes a quiet rail beside the text, and below 1280px it drops
+        back above the prose as a compact jump-list (global.css has neither
+        rule: both live in this page's own <style> below) */}
+    <div class="writeup-body">
+      {
+        /* one link is not a table of contents, so it only appears from two
+           sections up */
+        tocHeadings.length >= 2 && (
+          <nav class="toc" aria-label="On this page">
+            <p class="toc__kicker">On this page</p>
+            <ul>
+              {tocHeadings.map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <div class="prose writeup-prose">
+        <Content />
+      </div>
     </div>
+
+    {/* where to go next, rather than back to the browser's back button */}
+    <nav class="writeup-nav" aria-label="Project navigation">
+      <div class="writeup-nav__side">
+        {prevProject && (
+          <a href={`/projects/${prevProject.id}/`}>
+            <span class="writeup-nav__dir">Previous project</span>
+            <span class="writeup-nav__title">{prevProject.title}</span>
+          </a>
+        )}
+      </div>
+
+      <p class="writeup-nav__all">
+        <a href="/projects/">All projects</a>
+      </p>
+
+      <div class="writeup-nav__side writeup-nav__side--next">
+        {nextProject && (
+          <a href={`/projects/${nextProject.id}/`}>
+            <span class="writeup-nav__dir">Next project</span>
+            <span class="writeup-nav__title">{nextProject.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
   </article>
 </BaseLayout>
 
@@ -110,5 +198,148 @@ const splitFinding = (finding: string) => {
     color: var(--color-muted);
     max-width: var(--text-width);
     margin: var(--space-16) 0 0;
+  }
+
+  /* --- on this page ---------------------------------------------
+     narrow by default: a compact bordered jump-list directly above the
+     prose, so a reader on a phone sees the shape of the report before
+     scrolling into it. the rail version is the wide-screen rule below. */
+
+  .toc {
+    border: 1px solid var(--color-border);
+    padding: var(--space-16);
+    margin-bottom: var(--space-32);
+  }
+
+  .toc__kicker {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0 0 var(--space-8);
+  }
+
+  .toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .toc li {
+    margin-bottom: var(--space-8);
+  }
+
+  .toc li:last-child {
+    margin-bottom: 0;
+  }
+
+  .toc a {
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .toc a:hover {
+    border-bottom-color: var(--color-highlight);
+  }
+
+  /* wide: the list leaves the flow and becomes a quiet sticky rail to the
+     right of the prose. no border box out here: one hairline on the left
+     is enough to mark it as apparatus rather than body text. */
+  @media (min-width: 1280px) {
+    .writeup-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      column-gap: var(--space-48);
+      align-items: start;
+    }
+
+    .writeup-body > * {
+      min-width: 0;
+    }
+
+    /* the prose keeps the first column; the rail is placed beside it, and
+       reading order still puts the prose first in the markup */
+    .writeup-prose {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .toc {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: var(--space-24);
+      border: 0;
+      border-left: 1px solid var(--color-border);
+      padding: 0 0 0 var(--space-16);
+      margin-bottom: 0;
+      /* never taller than the viewport: a long report scrolls the rail */
+      max-height: calc(100vh - var(--space-48));
+      overflow-y: auto;
+    }
+  }
+
+  /* --- previous / next ------------------------------------------- */
+
+  .writeup-nav {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-24);
+    margin-top: var(--space-64);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .writeup-nav a {
+    text-decoration: none;
+  }
+
+  .writeup-nav__side a {
+    display: block;
+  }
+
+  .writeup-nav__dir {
+    display: block;
+    color: var(--color-muted);
+  }
+
+  .writeup-nav__title {
+    display: block;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .writeup-nav__all {
+    margin: 0;
+  }
+
+  .writeup-nav__all a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* wide: previous on the left, all projects in the middle, next on the
+     right, which is the order a reader expects to find them in */
+  @media (min-width: 900px) {
+    .writeup-nav {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: var(--space-24);
+    }
+
+    .writeup-nav__all {
+      text-align: center;
+    }
+
+    .writeup-nav__side--next {
+      text-align: right;
+    }
   }
 </style>

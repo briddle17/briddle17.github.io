@@ -14,8 +14,8 @@ portfolio-site/
 ├── .github/workflows/deploy.yml     # builds the site and publishes it on every push to main
 ├── public/                          # copied to the site as-is (fonts, images, PDFs)
 │   ├── fonts/                       # Schibsted Grotesk, self-hosted .woff2 files
-│   └── images/                      # project images for the "image" front matter field,
-│                                    # plus one folder per walkthrough (fantasy-projections-walkthrough/,
+│   ├── robots.txt                   # allows every crawler and points them at the sitemap
+│   └── images/                      # one folder per walkthrough (fantasy-projections-walkthrough/,
 │                                    # job-pipeline-walkthrough/) for its screenshots
 ├── src/
 │   ├── components/
@@ -31,21 +31,24 @@ portfolio-site/
 │   │   ├── BaseLayout.astro         # the shared page frame: head, stylesheet, side panel, footer
 │   │   └── ProseLayout.astro        # BaseLayout plus a title band and a narrow reading column,
 │   │                                # for Markdown pages that are mostly prose
-│   ├── content/projects/            # one Markdown write-up per project
+│   ├── content/projects/            # one Markdown or MDX write-up per project
 │   ├── content.config.ts            # the front matter fields a write-up may and must have
-│   ├── config.ts                    # site-wide switches and the one copy of the contact details
+│   ├── config.ts                    # site-wide switches, the contact details, and the
+│   │                                # one copy of the "In progress" project list
 │   ├── pages/                       # each file here becomes a page on the site
 │   │   ├── index.astro              # Home   (/)
 │   │   ├── about.astro              # About  (/about/)
 │   │   ├── resume.astro             # Resume (/resume/)
+│   │   ├── 404.astro                # the not-found page GitHub Pages serves
+│   │   ├── og/[...slug].png.ts      # draws one social card per page at build time
 │   │   └── projects/
 │   │       ├── index.astro          # Projects list (/projects/), built from the collection
 │   │       ├── [slug].astro         # template for each write-up (/projects/<name>/)
 │   │       ├── fantasy-projections/walkthrough.md   # /projects/fantasy-projections/walkthrough/
 │   │       └── job-search-pipeline/walkthrough.md
 │   └── styles/global.css            # all colors, fonts, and spacing
-├── astro.config.mjs                 # Astro settings (site address and base path)
-├── package.json                     # project name, npm scripts, and the Astro dependency
+├── astro.config.mjs                 # Astro settings (site address, MDX, sitemap)
+├── package.json                     # project name, npm scripts, and the dependencies
 └── tsconfig.json                    # editor settings for type checking
 ```
 
@@ -53,6 +56,16 @@ Note the two kinds of Markdown. Files in `src/content/projects/` are *content*: 
 validates their front matter and `[slug].astro` renders them. The `walkthrough.md`
 files live in `src/pages/` and are *pages*: they pick their own layout in front matter
 (`layout: ../../../layouts/ProseLayout.astro`) and become a URL directly.
+
+Two things in the build are generated rather than written:
+
+- **Social cards.** `src/pages/og/[...slug].png.ts` renders a PNG per page with Satori
+  and resvg, so `/og/home.png`, `/og/projects.png` and `/og/<write-up-slug>.png` exist
+  without anyone designing them. Each page passes its own `ogImage` to `BaseLayout`.
+- **Sitemap.** `@astrojs/sitemap` writes `dist/sitemap-index.xml` and `dist/sitemap-0.xml`
+  from the pages Astro actually built, skipping `/og/`. It needs the `site` setting in
+  `astro.config.mjs` to make full URLs, so leave that filled in. `public/robots.txt`
+  points crawlers at it.
 
 ## How to preview locally
 
@@ -71,48 +84,56 @@ This is the same build that GitHub runs.
 ## How to add a new project write-up
 
 1. Copy any file in `src/content/projects/` and rename it, e.g. `my-new-project.md`.
-   The file name sets the URL: `/projects/my-new-project/`.
-2. Fill in the front matter. Five fields are required on every write-up:
+   The file name sets the URL: `/projects/my-new-project/`. Use `.mdx` instead if the
+   write-up places a chart component inline — MDX is installed, so a write-up can
+   `import` a component and drop it into the section that frames it.
+2. Fill in the front matter. Four fields are required on every write-up:
    - `title` — text.
    - `description` — text, one sentence; it becomes the lead under the title.
    - `tags` — a list: `["python", "sql"]`.
    - `status` — exactly `"completed"` or `"in-progress"`.
-   - `date` — a string, in quotes: `"2026-12-01"`.
 
-   Four more are optional, with defaults:
-   - `image` — a path under `public/`, such as `"/images/my-new-project.png"`.
+   The rest are optional, with defaults:
+   - `date` — a real date in quotes, `"2026-12-01"`, parsed into a Date. Leave the
+     field out on a draft rather than writing a placeholder in it.
    - `repo` — the full GitHub URL.
    - `draft` — defaults to `false`.
    - `order` — the position on `/projects/`, lowest first; defaults to `99`, which
      falls to the back and sorts by title.
+   - `featured` — defaults to `false`. `true` puts the write-up in "Selected projects"
+     on Home, in `order`.
+   - `homeSummary` — the one-paragraph pitch Home shows under that heading, shorter
+     and more direct than `description`, which it falls back to.
+   - `claim` — the claim-and-proof block on `/projects/`: `heading` (the finding, not
+     the project name), `body` (a list, one paragraph per entry), and optionally
+     `walkthrough` (a site-relative path such as
+     `"/projects/my-new-project/walkthrough/"`) and `walkthroughLabel` (the link text,
+     default "See the walkthrough").
+   - `chart` — which component backs the claim on `/projects/`: `"interval"`,
+     `"counts"` or `"cfpb"`. With no chart the section runs full width instead of two
+     columns, so the second column never sits empty.
+   - `categories` — a list of the buckets the filter bar is built from. Keep to the
+     four role-aligned ones already in use: `"SQL & BI"`, `"Payments & Risk"`,
+     `"Forecasting & ML"`, `"LLM & Automation"`.
+   - `executiveSummary` — `bottomLine`, `findings` (one or more) and optional `scope`,
+     rendered above the body on the write-up page.
 
-   For `image` and `repo`, **leave the field out entirely** until there is a real path
-   or URL. The pages only render them when they are present, so an omitted field never
-   produces an empty image or a dead link.
+   For `repo`, **leave the field out entirely** until there is a real URL. The pages
+   only render it when it is present, so an omitted field never produces a dead link.
 3. Write the body under the seven headings.
 
-The write-up appears on `/projects/` and gets its own page automatically, with the
-title as the heading and the `description` as the body text. That fallback needs no
-code changes.
+Nothing on either page is keyed off the file name any more. `/projects/` reads
+`claim`, `chart` and `categories` straight off the front matter, and Home reads
+`featured` and `homeSummary`, so a write-up with those fields filled in gets its full
+section — claim text, chart, walkthrough link, filter pills — with no code change.
+A write-up with no `claim` still gets a listing and a page, using the title as the
+heading and `description` as the body text.
 
-Anything richer is wired by slug, because the content files are plain Markdown —
-**MDX is not installed**, so a `.md` write-up cannot import or place a component
-itself. Three things are keyed off the file name (the slug) in code:
-
-- **The chart on the write-up page** — in `src/pages/projects/[slug].astro`, the
-  `hasChart` check and the two `project.id === '...'` lines that pick `IntervalChart`
-  or `CountBars`.
-- **The claim summary and chart on `/projects/`** — in
-  `src/pages/projects/index.astro`, the `claims` record holds the finding headline,
-  the body paragraphs and the optional walkthrough link for each slug, and the same
-  `project.id === '...'` lines choose the chart.
-- **The figure caption** — in `[slug].astro`, the `figures` record holds the `alt`
-  text and `caption` for the front-matter image. A write-up with an image but no entry
-  here still renders it, using the title as alt text, so adding an image never breaks
-  the build.
-
-So: add the Markdown file to get a listing and a page; add a slug entry in those two
-files to get the claim text, a chart, or a described figure.
+The one list that is not in the collection is **In progress**, in
+`IN_PROGRESS_PROJECTS` in `src/config.ts` — those projects have no write-up to render
+yet. Each row carries a short `summary` for Home and a fuller `detail` for the block
+at the foot of `/projects/`, and both pages import the same array, so they cannot
+disagree.
 
 Set `draft: true` to hide a write-up from `/projects/` and skip building its page
 entirely, so nothing can link to a half-written one. Remove it (or set it to `false`)
@@ -120,6 +141,27 @@ to publish.
 
 If a required field is missing or has the wrong type, `npm run dev` stops and names
 the file.
+
+## The filter bar on `/projects/`
+
+Above the project list, a squared-off pill per `categories` value plus an **All** pill.
+Clicking one hides the sections that do not carry that category, flips `aria-pressed`,
+and rewrites the URL with `history.replaceState` so the filtered view can be linked to
+and shared: `?tag=sql`, `?tag=payments`, `?tag=ml`, `?tag=llm`, and no `?tag` at all on
+All. The short names come from `CATEGORY_SLUGS` at the top of
+`src/pages/projects/index.astro`; a category with no entry there falls back to a slug of
+its own label.
+
+Loading `/projects/?tag=sql` arrives pre-filtered. The match takes the exact slug first,
+then anything that reads like it (case-insensitive, against both the slug and the
+label), so a hand-typed `?tag=SQL` still lands somewhere sensible; a tag that matches
+nothing shows everything and the URL is cleaned up. While a filter is on, a quiet
+`aria-live="polite"` line reports "Showing 2 of 4 projects" with a **Show all** reset.
+
+It is one `<script>` in that page with no dependencies, and the whole list is already in
+the HTML. With JavaScript off, every project is shown, which is the default state
+anyway. The "In progress" block carries no `data-categories`, so filtering never hides
+it.
 
 ## How to change the look
 
@@ -129,7 +171,7 @@ column width). Every page uses that one file. The font files it points at are in
 
 ## Site-wide switches: `src/config.ts`
 
-This file holds two exports.
+This file holds three exports.
 
 ### `UNDER_CONSTRUCTION`
 
@@ -161,6 +203,13 @@ needs no other edit.
 - **`resumePdf`** — currently `"/brennan-riddle-resume.pdf"`, a PDF in `public/`, so the
   Resume page offers the download. Set it to `''` and the page just shows the written
   resume.
+
+### `IN_PROGRESS_PROJECTS`
+
+The projects with no write-up yet, in the order both pages list them, each with a short
+`summary` for Home and a fuller `detail` for `/projects/`. See the note at the end of
+"How to add a new project write-up". Move a project out of here and into
+`src/content/projects/` once it has a result to report.
 
 ## How to deploy
 

@@ -17,45 +17,31 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TitleBand from '../components/TitleBand.astro';
 import ResultsStatement from '../components/ResultsStatement.astro';
-import { SITE } from '../config';
+import { getCollection } from 'astro:content';
+import { IN_PROGRESS_PROJECTS, SITE } from '../config';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-const selected = [
-  {
-    title: 'Fantasy Football Projections',
-    href: `${base}/projects/fantasy-projections/`,
-    detail:
-      'Probabilistic NFL/NBA projection engine in Python, FastAPI, and React. Cut forecast error 7.0% (95% CI 5.7–8.2%) across 11,812 held-out player-games from 2023–2026.',
-  },
-  {
-    title: 'Job Search Pipeline',
-    href: `${base}/projects/job-search-pipeline/`,
-    detail:
-      'Local LLM classifiers and rule filters scored on hand-labeled job postings, built in TypeScript with Ollama. The filters catch 70% of experience mismatches (19 of 27) and keep 97–100% of the good matches.',
-  },
-];
+// the shortlist comes from the write-ups themselves: featured: true in the
+// front matter puts one here, and homeSummary is the line it shows. nothing on
+// this page needs editing to promote a project or drop one.
+const featured = await getCollection(
+  'projects',
+  ({ data }) => !data.draft && data.featured,
+);
+featured.sort(
+  (a, b) =>
+    a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
 
-const inProgress = [
-  {
-    title: 'CFPB Complaints Monitor',
-    detail:
-      'Tracks consumer financial complaint trends and institution response patterns with Postgres, dbt, and Tableau.',
-  },
-  {
-    title: 'NYC AP Warehouse',
-    detail:
-      'Models municipal accounts-payable disbursements into a tested dimensional warehouse with Postgres, dbt, and Power BI.',
-  },
-  {
-    title: 'Card Fraud Strategy',
-    detail:
-      'End-to-end transaction fraud modeling, threshold cost analysis, and drift monitoring in Python.',
-  },
-];
+const selected = featured.map((project) => ({
+  title: project.data.title,
+  href: `${base}/projects/${project.id}/`,
+  detail: project.data.homeSummary ?? project.data.description,
+}));
 ---
 
-<BaseLayout title={SITE.name} description={SITE.role}>
+<BaseLayout title={SITE.name} description={SITE.role} ogImage="/og/home.png">
   <TitleBand
     title={SITE.role}
     lead="I build production SQL pipelines and reporting layers, and I test the models I put on top of them. Most recently on 100M+ payment records at Enumerate, and now on open analytics engineering projects of my own."
@@ -105,10 +91,10 @@ const inProgress = [
     </p>
     <div class="detail-list">
       {
-        inProgress.map((project) => (
+        IN_PROGRESS_PROJECTS.map((project) => (
           <div class="detail-row">
             <p class="detail-row__label">{project.title}</p>
-            <p class="detail-row__detail">{project.detail}</p>
+            <p class="detail-row__detail">{project.summary}</p>
           </div>
         ))
       }
